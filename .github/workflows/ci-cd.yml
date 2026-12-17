@@ -1,0 +1,226 @@
+name: FOLIO CI/CD & AI Agent Pipeline
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  unit-test:
+    name: "1. Unit Test (JUnit 5)"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: "21"
+          distribution: "temurin"
+          cache: "maven"
+
+      - name: Run Unit Tests
+        run: mvn -B test -Punit
+
+      - name: Upload Unit Test Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-reports
+          path: target/surefire-reports/
+
+  integration-test:
+    name: "2. Integration Test (SpringBootTest)"
+    needs: unit-test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: "21"
+          distribution: "temurin"
+          cache: "maven"
+
+      - name: Run Integration Tests
+        run: mvn -B test -Pintegration
+
+      - name: Upload Integration Test Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: integration-test-reports
+          path: target/surefire-reports/
+
+  e2e-test:
+    name: "3. E2E Test (Selenium Headless Chrome)"
+    needs: integration-test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: "21"
+          distribution: "temurin"
+          cache: "maven"
+
+      - name: Set up Chrome
+        uses: browser-actions/setup-chrome@v1
+
+      - name: Run Selenium E2E Tests
+        run: mvn -B test -Pe2e
+
+      - name: Upload E2E Test Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-test-reports
+          path: target/surefire-reports/
+
+  ai-agent-test:
+    name: "4. AI Agent Test (LLM-Assisted QA)"
+    needs: e2e-test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: "21"
+          distribution: "temurin"
+          cache: "maven"
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Build Application Package
+        run: mvn -B package -DskipTests
+
+      - name: Start FOLIO and Run AI Agent Tests
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          FOLIO_AI_SKIP_OLLAMA: "true"
+        run: |
+          JAR_FILE=$(ls target/folio-*.jar | head -n 1)
+          java -jar "$JAR_FILE" --server.port=8085 > app-ai.log 2>&1 &
+          APP_PID=$!
+
+          echo "Waiting for FOLIO application on port 8085..."
+          for i in $(seq 1 40); do
+            if curl -sf http://localhost:8085/api/health | grep -q '"UP"'; then
+              echo "FOLIO is UP."
+              break
+            fi
+            sleep 1
+          done
+
+          set +e
+          python3 ai-agent/folio_test_agent.py --base-url http://localhost:8085 --log-file app-ai.log
+          AGENT_EXIT=$?
+          set -e
+
+          kill $APP_PID || true
+
+          if [ -f ai-agent/reports/ai-test-report.md ]; then
+            cat ai-agent/reports/ai-test-report.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+          exit $AGENT_EXIT
+
+      - name: Upload AI Agent Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-agent-report
+          path: |
+            ai-agent/reports/ai-test-report.md
+            ai-agent/reports/ai-test-report.json
+            app-ai.log
+
+  deploy:
+    name: "5. Build, Deploy & Verify"
+    needs: ai-agent-test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: "21"
+          distribution: "temurin"
+          cache: "maven"
+
+      - name: Package Production JAR
+        run: mvn -B clean package -DskipTests
+
+      - name: Trigger External Deploy Hook (if configured)
+        env:
+          DEPLOY_WEBHOOK_URL: ${{ secrets.DEPLOY_WEBHOOK_URL }}
+        run: |
+          if [ -n "$DEPLOY_WEBHOOK_URL" ]; then
+            echo "Triggering remote deployment webhook..."
+            curl -fsSL -X POST "$DEPLOY_WEBHOOK_URL"
+          else
+            echo "DEPLOY_WEBHOOK_URL secret not set; running local staging deployment verification."
+          fi
+
+      - name: Verify Packaged Deployment Startup & Health
+        run: |
+          JAR_FILE=$(ls target/folio-*.jar | head -n 1)
+          java -jar "$JAR_FILE" --server.port=8086 > deploy-verify.log 2>&1 &
+          DEPLOY_PID=$!
+
+          READY=0
+          for i in $(seq 1 40); do
+            if curl -sf http://localhost:8086/api/health | grep -q '"UP"'; then
+              READY=1
+              break
+            fi
+            sleep 1
+          done
+
+          if [ "$READY" -ne 1 ]; then
+            echo "Deployment verification FAILED: /api/health did not become UP."
+            cat deploy-verify.log
+            kill $DEPLOY_PID || true
+            exit 1
+          fi
+
+          HTTP_HOME=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8086/)
+          kill $DEPLOY_PID || true
+
+          if [ "$HTTP_HOME" -ne 200 ]; then
+            echo "Deployment verification FAILED: / returned HTTP $HTTP_HOME"
+            exit 1
+          fi
+
+          {
+            echo "## FOLIO Deployment Verification"
+            echo ""
+            echo "- **Artifact:** \`$JAR_FILE\`"
+            echo "- **Health Endpoint:** \`/api/health\` -> **UP**"
+            echo "- **Homepage Check:** \`/\` -> **HTTP 200**"
+            echo "- **Status:** Deployment verified successfully."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Production Release JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: folio-release-jar
+          path: target/folio-*.jar
