@@ -4,12 +4,14 @@ import com.folio.model.Note;
 import com.folio.model.NoteVisibility;
 import com.folio.model.StudyGroup;
 import com.folio.model.User;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+@Tag("unit")
 class NoteAccessPolicyTest {
 
     private final NoteAccessPolicy policy = new NoteAccessPolicy();
