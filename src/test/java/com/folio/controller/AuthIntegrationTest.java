@@ -1,5 +1,11 @@
 package com.folio.controller;
 
+import com.folio.repository.GroupMemberRepository;
+import com.folio.repository.NoteLikeRepository;
+import com.folio.repository.NoteRepository;
+import com.folio.repository.NoteSaveRepository;
+import com.folio.repository.StudyGroupRepository;
+import com.folio.repository.UserFollowRepository;
 import com.folio.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
@@ -32,8 +38,32 @@ class AuthIntegrationTest {
     @Autowired
     private UserRepository userRepository;
 
+    @Autowired
+    private NoteRepository noteRepository;
+
+    @Autowired
+    private NoteLikeRepository noteLikeRepository;
+
+    @Autowired
+    private NoteSaveRepository noteSaveRepository;
+
+    @Autowired
+    private StudyGroupRepository studyGroupRepository;
+
+    @Autowired
+    private GroupMemberRepository groupMemberRepository;
+
+    @Autowired
+    private UserFollowRepository userFollowRepository;
+
     @BeforeEach
     void setUp() {
+        noteLikeRepository.deleteAll();
+        noteSaveRepository.deleteAll();
+        noteRepository.deleteAll();
+        groupMemberRepository.deleteAll();
+        studyGroupRepository.deleteAll();
+        userFollowRepository.deleteAll();
         userRepository.deleteAll();
     }
 
