@@ -112,6 +112,16 @@ class FolioSeleniumE2ETest {
         }
     }
 
+    private void waitUntilRemoved(By locator) {
+        wait.until(d -> {
+            try {
+                return d.findElements(locator).isEmpty();
+            } catch (Exception ignored) {
+                return false;
+            }
+        });
+    }
+
     private void loginAs(String username, String password) {
         driver.get(baseUrl() + "/login");
         wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("username"))).sendKeys(username);
@@ -265,8 +275,9 @@ class FolioSeleniumE2ETest {
             // Reader follows author from Takip Edebileceğin Kişiler -> author disappears from list
             driver.get(baseUrl() + "/dashboard?tab=people");
             assertTrue(driver.getPageSource().contains("@yazar.e2e"));
-            safeClick(By.cssSelector("form[action*='/users/yazar.e2e/follow'] button"));
-            wait.until(ExpectedConditions.urlContains("/dashboard?tab=people"));
+            By followAuthorBtn = By.cssSelector("form[action*='/users/yazar.e2e/follow'] button");
+            safeClick(followAuthorBtn);
+            waitUntilRemoved(followAuthorBtn);
             assertFalse(driver.getPageSource().contains("@yazar.e2e"));
         } finally {
             Files.deleteIfExists(sampleFile);
@@ -301,15 +312,16 @@ class FolioSeleniumE2ETest {
         driver.manage().deleteAllCookies();
         loginAs("istek.gonderen", "parola123");
         driver.get(baseUrl() + "/dashboard?tab=people");
-        wait.until(ExpectedConditions.elementToBeClickable(By.cssSelector("form[action*='/users/gizli.sahip/follow'] button"))).click();
-        wait.until(ExpectedConditions.urlContains("/dashboard?tab=people"));
+        By followPrivateBtn = By.cssSelector("form[action*='/users/gizli.sahip/follow'] button");
+        safeClick(followPrivateBtn);
+        waitUntilRemoved(followPrivateBtn);
 
         // Owner opens Takip İstekleri and accepts the request
         driver.manage().deleteAllCookies();
         loginAs("gizli.sahip", "parola123");
         driver.get(baseUrl() + "/dashboard?tab=requests");
-        assertTrue(driver.getPageSource().contains("@istek.gonderen"));
-        driver.findElement(By.cssSelector("form[action$='/accept'] button")).click();
+        wait.until(ExpectedConditions.textToBePresentInElementLocated(By.tagName("body"), "@istek.gonderen"));
+        safeClick(By.cssSelector("form[action$='/accept'] button"));
         wait.until(ExpectedConditions.textToBePresentInElementLocated(By.tagName("body"), "Bekleyen takip isteği yok"));
     }
 
@@ -336,14 +348,15 @@ class FolioSeleniumE2ETest {
             waitForFeedbackOverlayToDisappear();
 
             // Archive note -> verify in Archive tab -> restore back
-            safeClick(By.cssSelector("form[action$='/archive'] button"));
-            wait.until(ExpectedConditions.urlContains("/dashboard?tab=all"));
+            By archiveBtn = By.cssSelector("form[action$='/archive'] button");
+            safeClick(archiveBtn);
+            waitUntilRemoved(archiveBtn);
             assertFalse(driver.getPageSource().contains("Fizik Özeti"));
 
             driver.get(baseUrl() + "/dashboard?tab=archive");
-            assertTrue(driver.getPageSource().contains("Fizik Özeti"));
-            safeClick(By.cssSelector("form[action$='/archive'] button"));
-            wait.until(ExpectedConditions.urlContains("/dashboard?tab=archive"));
+            wait.until(ExpectedConditions.textToBePresentInElementLocated(By.tagName("body"), "Fizik Özeti"));
+            safeClick(archiveBtn);
+            waitUntilRemoved(archiveBtn);
 
             // Viewer opens Discover and uses Filter & Sort popovers
             driver.manage().deleteAllCookies();
