@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'@' + ${targetUser.username} + ' - FOLİO'">Profil - FOLİO</title>
+    <link rel="stylesheet" th:href="@{/css/style.css(v=7)}">
+</head>
+<body class="app-body">
+<header class="x-header">
+    <div class="x-header-bar">
+        <a href="/dashboard?tab=discover" class="x-avatar-btn" aria-label="Keşfet'e dön" title="Keşfet'e dön">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+        </a>
+        <a href="/dashboard?tab=discover" class="x-center-logo" aria-label="FOLİO">F</a>
+        <div class="x-header-spacer" aria-hidden="true"></div>
+    </div>
+</header>
+
+<main class="profile-main">
+    <div class="profile-container">
+        <div class="alert alert-error" th:if="${flashError}" th:text="${flashError}">Hata</div>
+        <div class="alert alert-success" th:if="${flashSuccess}" th:text="${flashSuccess}">Başarılı</div>
+
+        <section class="profile-card">
+            <div class="user-profile-top">
+                <div class="profile-summary">
+                    <img th:if="${targetAvatarUrl}" th:src="${targetAvatarUrl}" alt="Profil fotoğrafı" class="avatar-img avatar-img-lg">
+                    <span th:unless="${targetAvatarUrl}" class="avatar-circle avatar-lg" th:text="${targetInitial}">U</span>
+                    <div>
+                        <h1>
+                            <span th:text="${targetUser.username}">kullanici</span>
+                            <span th:if="${targetUser.privateAccount}" title="Gizli hesap">&#128274;</span>
+                        </h1>
+                        <p th:text="'@' + ${targetUser.username}">@kullanici</p>
+                        <div class="follow-stats">
+                            <span><strong th:text="${followingCount}">0</strong> Takip edilen</span>
+                            <span><strong th:text="${followerCount}">0</strong> Takipçi</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div th:if="${!isOwnProfile}">
+                    <form th:if="${followStatus == 'NONE'}" th:action="@{'/users/' + ${targetUser.username} + '/follow'}" method="post">
+                        <input type="hidden" name="redirectTo" th:value="'/users/' + ${targetUser.username}">
+                        <button type="submit" class="btn btn-primary btn-pill btn-sm">Takip Et</button>
+                    </form>
+                    <form th:if="${followStatus == 'PENDING'}" th:action="@{'/users/' + ${targetUser.username} + '/unfollow'}" method="post">
+                        <input type="hidden" name="redirectTo" th:value="'/users/' + ${targetUser.username}">
+                        <button type="submit" class="btn btn-outline btn-pill btn-sm">İstek Gönderildi</button>
+                    </form>
+                    <form th:if="${followStatus == 'ACCEPTED'}" th:action="@{'/users/' + ${targetUser.username} + '/unfollow'}" method="post">
+                        <input type="hidden" name="redirectTo" th:value="'/users/' + ${targetUser.username}">
+                        <button type="submit" class="btn btn-outline btn-pill btn-sm">Takibi Bırak</button>
+                    </form>
+                </div>
+                <a th:if="${isOwnProfile}" href="/profile" class="btn btn-outline btn-pill btn-sm">Profili Düzenle</a>
+            </div>
+        </section>
+
+        <section class="empty-workspace" th:if="${!canSeeNotes}">
+            <h2>Bu hesap gizli &#128274;</h2>
+            <p>Bu kullanıcının paylaştığı notları görmek için takip isteği göndermeli ve onaylanmasını beklemelisin.</p>
+        </section>
+
+        <section class="feed-list" th:if="${canSeeNotes}">
+            <article class="note-post" th:each="note : ${notes}">
+                <div class="note-post-head">
+                    <span class="cat-pill" th:text="${note.category}">Kategori</span>
+                    <span class="vis-pill vis-public">Herkese Açık</span>
+                </div>
+                <h3 class="note-post-title" th:text="${note.title}">Başlık</h3>
+                <p class="note-post-body" th:text="${note.content}">İçerik</p>
+                <div class="note-post-tags" th:if="${note.tags != null and !note.tags.isBlank()}" th:text="${note.tags}">#etiket</div>
+                <div class="note-post-attachment" th:if="${note.attachmentName != null}">
+                    <a th:href="@{'/notes/' + ${note.id} + '/attachment'}" class="attachment-pill" th:text="${note.attachmentName}">belge</a>
+                </div>
+            </article>
+
+            <section class="empty-workspace" th:if="${notes.isEmpty()}">
+                <h2>Henüz herkese açık paylaşım yok</h2>
+                <p>Bu kullanıcı henüz herkese açık bir not paylaşmamış.</p>
+            </section>
+        </section>
+    </div>
+</main>
+</body>
+</html>

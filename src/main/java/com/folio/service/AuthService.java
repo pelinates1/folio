@@ -56,4 +56,29 @@ public class AuthService {
         User user = new User(normalizedUsername, canonicalUsername, passwordEncoder.encode(rawPassword));
         return userRepository.save(user);
     }
+
+    /**
+     * Verifies the user's current password and updates it to a newly hashed password.
+     */
+    @Transactional
+    public void changePassword(String username, String currentPassword, String newPassword, String confirmNewPassword) {
+        String canonical = username == null ? "" : username.trim().toLowerCase(Locale.ROOT);
+        User user = userRepository.findByUsernameLower(canonical)
+                .orElseThrow(() -> new IllegalArgumentException("Kullanıcı bulunamadı."));
+
+        if (currentPassword == null || !passwordEncoder.matches(currentPassword, user.getPasswordHash())) {
+            throw new IllegalArgumentException("Mevcut şifre hatalı.");
+        }
+
+        if (newPassword == null || newPassword.isBlank() || newPassword.length() < MIN_PASSWORD_LENGTH) {
+            throw new IllegalArgumentException("Yeni şifre en az 4 karakter olmalıdır.");
+        }
+
+        if (confirmNewPassword == null || !newPassword.equals(confirmNewPassword)) {
+            throw new IllegalArgumentException("Yeni şifreler birbiriyle eşleşmiyor.");
+        }
+
+        user.setPasswordHash(passwordEncoder.encode(newPassword));
+        userRepository.save(user);
+    }
 }

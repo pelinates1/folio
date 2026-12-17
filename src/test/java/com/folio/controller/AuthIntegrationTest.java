@@ -66,7 +66,22 @@ class AuthIntegrationTest {
 
         mockMvc.perform(get("/dashboard").session(session))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Hoş geldin, pelin!")));
+                .andExpect(content().string(containsString("pelin")))
+                .andExpect(content().string(containsString("Profil ve Ayarlar")))
+                .andExpect(content().string(containsString("Çıkış Yap")));
+
+        mockMvc.perform(get("/profile").session(session))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Şifre Değiştir")));
+
+        mockMvc.perform(post("/profile/password")
+                        .with(csrf())
+                        .session(session)
+                        .param("currentPassword", "parola123")
+                        .param("newPassword", "yeniParola123")
+                        .param("confirmNewPassword", "yeniParola123"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Şifreniz başarıyla güncellendi.")));
 
         mockMvc.perform(post("/logout").with(csrf()).session(session))
                 .andExpect(status().is3xxRedirection())

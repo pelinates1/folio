@@ -9,6 +9,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import java.util.Optional;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -81,6 +83,34 @@ class AuthServiceTest {
         );
 
         assertEquals("Bu kullanıcı adı zaten kullanılıyor.", ex.getMessage());
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    void changePasswordUpdatesHashWhenCurrentMatches() {
+        User existing = new User("pelin", "pelin", "$2a$10$old");
+        when(userRepository.findByUsernameLower("pelin")).thenReturn(Optional.of(existing));
+        when(passwordEncoder.matches("oldPass", "$2a$10$old")).thenReturn(true);
+        when(passwordEncoder.encode("newPass123")).thenReturn("$2a$10$new");
+
+        authService.changePassword("pelin", "oldPass", "newPass123", "newPass123");
+
+        assertEquals("$2a$10$new", existing.getPasswordHash());
+        verify(userRepository).save(existing);
+    }
+
+    @Test
+    void changePasswordRejectsWrongCurrentPassword() {
+        User existing = new User("pelin", "pelin", "$2a$10$old");
+        when(userRepository.findByUsernameLower("pelin")).thenReturn(Optional.of(existing));
+        when(passwordEncoder.matches("wrong", "$2a$10$old")).thenReturn(false);
+
+        IllegalArgumentException ex = assertThrows(
+                IllegalArgumentException.class,
+                () -> authService.changePassword("pelin", "wrong", "newPass123", "newPass123")
+        );
+
+        assertEquals("Mevcut şifre hatalı.", ex.getMessage());
         verify(userRepository, never()).save(any());
     }
 }

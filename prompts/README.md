@@ -6,3 +6,4 @@ FOLİO projesini geliştirirken adım adım kullandığım prompt notları:
 - [02 - Spring Boot Temel İskelet](02-spring-boot-skeleton.md)
 - [03 - Mor Temalı Web Ana Sayfası, Giriş ve Kayıt Ekranı](03-login-and-registration.md)
 - [04 - Giriş ve Kayıt Sayfalarının Düzenlenmesi](04-auth-pages-ux-and-validation.md)
+- [05 - Çalışma Alanı, Keşfet Akışı, Not Paylaşımı ve Sosyal Profiller](05-workspace-notes-groups-and-social.md)

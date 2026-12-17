@@ -27,6 +27,12 @@ public class User {
     @Column(nullable = false)
     private String passwordHash;
 
+    @Column(length = 255)
+    private String avatarFilename;
+
+    @Column(nullable = false, columnDefinition = "boolean default false")
+    private boolean privateAccount = false;
+
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -72,6 +78,22 @@ public class User {
 
     public void setPasswordHash(String passwordHash) {
         this.passwordHash = passwordHash;
+    }
+
+    public String getAvatarFilename() {
+        return avatarFilename;
+    }
+
+    public void setAvatarFilename(String avatarFilename) {
+        this.avatarFilename = avatarFilename;
+    }
+
+    public boolean isPrivateAccount() {
+        return privateAccount;
+    }
+
+    public void setPrivateAccount(boolean privateAccount) {
+        this.privateAccount = privateAccount;
     }
 
     public LocalDateTime getCreatedAt() {

@@ -1,16 +1,249 @@
 package com.folio.controller;
 
+import com.folio.model.FollowStatus;
+import com.folio.model.GroupMember;
+import com.folio.model.Note;
+import com.folio.model.StudyGroup;
+import com.folio.model.User;
+import com.folio.model.UserFollow;
+import com.folio.repository.UserRepository;
+import com.folio.service.FollowService;
+import com.folio.service.GroupService;
+import com.folio.service.NoteInteractionService;
+import com.folio.service.NoteService;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 
 @Controller
 public class DashboardController {
 
+    private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd.MM.yyyy");
+    private static final Set<String> VALID_TABS = Set.of(
+            "discover", "following", "people", "all", "private", "group", "public", "groups", "archive", "requests", "saved"
+    );
+    private static final Set<String> VALID_SORTS = Set.of("newest", "oldest", "likes", "saves");
+
+    private final UserRepository userRepository;
+    private final NoteService noteService;
+    private final NoteInteractionService noteInteractionService;
+    private final GroupService groupService;
+    private final FollowService followService;
+
+    public DashboardController(
+            UserRepository userRepository,
+            NoteService noteService,
+            NoteInteractionService noteInteractionService,
+            GroupService groupService,
+            FollowService followService
+    ) {
+        this.userRepository = userRepository;
+        this.noteService = noteService;
+        this.noteInteractionService = noteInteractionService;
+        this.groupService = groupService;
+        this.followService = followService;
+    }
+
     @GetMapping("/dashboard")
-    public String dashboard(Authentication authentication, Model model) {
-        model.addAttribute("username", authentication.getName());
+    public String dashboard(
+            @RequestParam(value = "tab", defaultValue = "discover") String tab,
+            @RequestParam(value = "q", defaultValue = "") String query,
+            @RequestParam(value = "cat", defaultValue = "") String category,
+            @RequestParam(value = "sort", defaultValue = "newest") String sort,
+            Authentication authentication,
+            Model model
+    ) {
+        String username = authentication.getName();
+        User currentUser = userRepository.findByUsernameLower(username.toLowerCase(Locale.ROOT))
+                .orElseThrow(() -> new IllegalStateException("Oturum kullanıcısı bulunamadı."));
+
+        String activeTab = VALID_TABS.contains(tab) ? tab : "discover";
+        String trimmedQuery = query.trim();
+        String activeCategory = category.trim();
+        String activeSort = VALID_SORTS.contains(sort) ? sort : "newest";
+
+        List<StudyGroup> userGroups = groupService.getGroupsForUser(currentUser);
+        List<UserFollow> pendingRequests = followService.getPendingRequestsFor(currentUser);
+        Map<Long, FollowStatus> followMap = followService.getFollowStatusMap(currentUser);
+
+        model.addAttribute("currentUserId", currentUser.getId());
+        model.addAttribute("username", currentUser.getUsername());
+        model.addAttribute("userInitial", currentUser.getUsername().substring(0, 1).toUpperCase(Locale.ROOT));
+        model.addAttribute("isPrivateAccount", currentUser.isPrivateAccount());
+        model.addAttribute("activeTab", activeTab);
+        model.addAttribute("query", trimmedQuery);
+        model.addAttribute("activeCategory", activeCategory);
+        model.addAttribute("activeSort", activeSort);
+        model.addAttribute("currentUrl", buildCurrentUrl(activeTab, trimmedQuery, activeCategory, activeSort));
+        model.addAttribute("sectionTitle", resolveTitle(activeTab));
+        model.addAttribute("searchPlaceholder", resolveSearchPlaceholder(activeTab));
+        model.addAttribute("userGroups", userGroups);
+        model.addAttribute("pendingRequests", pendingRequests);
+        model.addAttribute("pendingCount", pendingRequests.size());
+        model.addAttribute("followStatusByUserId", toStatusNameMap(followMap));
+
+        if (currentUser.getAvatarFilename() != null && !currentUser.getAvatarFilename().isBlank()) {
+            model.addAttribute("avatarUrl", "/profile/avatar/" + currentUser.getUsername());
+        }
+
+        if ("groups".equals(activeTab)) {
+            Map<Long, List<GroupMember>> membersByGroup = new HashMap<>();
+            for (StudyGroup g : userGroups) {
+                membersByGroup.put(g.getId(), groupService.getMembers(g.getId()));
+            }
+            model.addAttribute("membersByGroup", membersByGroup);
+            model.addAttribute("notes", List.of());
+            model.addAttribute("availableCategories", List.of());
+        } else if ("requests".equals(activeTab)) {
+            model.addAttribute("notes", List.of());
+            model.addAttribute("availableCategories", List.of());
+        } else if ("people".equals(activeTab)) {
+            String normalizedQ = trimmedQuery.startsWith("@")
+                    ? trimmedQuery.substring(1).toLowerCase(Locale.ROOT)
+                    : trimmedQuery.toLowerCase(Locale.ROOT);
+            List<User> suggestedPeople = userRepository.findAll().stream()
+                    .filter(u -> !Objects.equals(u.getId(), currentUser.getId()))
+                    .filter(u -> !followMap.containsKey(u.getId()))
+                    .filter(u -> normalizedQ.isEmpty() || u.getUsernameLower().contains(normalizedQ))
+                    .toList();
+            Map<Long, Integer> publicNoteCounts = new HashMap<>();
+            Map<Long, Long> followerCounts = new HashMap<>();
+            for (User u : suggestedPeople) {
+                publicNoteCounts.put(u.getId(), noteService.getVisibleProfileNotes(u, u).size());
+                followerCounts.put(u.getId(), followService.countFollowers(u.getId()));
+            }
+            model.addAttribute("suggestedPeople", suggestedPeople);
+            model.addAttribute("publicNoteCountByUserId", publicNoteCounts);
+            model.addAttribute("followerCountByUserId", followerCounts);
+            model.addAttribute("notes", List.of());
+            model.addAttribute("availableCategories", List.of());
+        } else {
+            List<Note> rawNotes = loadNotesForTab(currentUser, activeTab, trimmedQuery);
+
+            Set<String> categories = new LinkedHashSet<>();
+            for (Note n : rawNotes) {
+                if (n.getCategory() != null && !n.getCategory().isBlank()) {
+                    categories.add(n.getCategory());
+                }
+            }
+            model.addAttribute("availableCategories", new ArrayList<>(categories));
+
+            List<Note> filteredNotes = rawNotes;
+            if (!activeCategory.isEmpty()) {
+                filteredNotes = rawNotes.stream()
+                        .filter(n -> n.getCategory() != null && n.getCategory().equalsIgnoreCase(activeCategory))
+                        .toList();
+            }
+
+            Map<Long, Long> likeCounts = noteInteractionService.getLikeCounts(filteredNotes);
+            Map<Long, Long> saveCounts = noteInteractionService.getSaveCounts(filteredNotes);
+            Set<Long> likedIds = noteInteractionService.getLikedNoteIds(currentUser);
+            Set<Long> savedIds = noteInteractionService.getSavedNoteIds(currentUser);
+
+            List<Note> sortedNotes = new ArrayList<>(filteredNotes);
+            if ("oldest".equals(activeSort)) {
+                sortedNotes.sort(Comparator.comparing(Note::getCreatedAt, Comparator.nullsLast(Comparator.naturalOrder())));
+            } else if ("likes".equals(activeSort)) {
+                sortedNotes.sort(Comparator.comparingLong((Note n) -> likeCounts.getOrDefault(n.getId(), 0L)).reversed()
+                        .thenComparing(Note::getCreatedAt, Comparator.nullsLast(Comparator.reverseOrder())));
+            } else if ("saves".equals(activeSort)) {
+                sortedNotes.sort(Comparator.comparingLong((Note n) -> saveCounts.getOrDefault(n.getId(), 0L)).reversed()
+                        .thenComparing(Note::getCreatedAt, Comparator.nullsLast(Comparator.reverseOrder())));
+            }
+
+            Map<Long, String> noteDates = new HashMap<>();
+            Map<Long, String> fileExts = new HashMap<>();
+            for (Note n : sortedNotes) {
+                noteDates.put(n.getId(), n.getCreatedAt() != null ? DATE_FORMATTER.format(n.getCreatedAt()) : "");
+                if (n.getAttachmentName() != null && n.getAttachmentName().contains(".")) {
+                    String ext = n.getAttachmentName().substring(n.getAttachmentName().lastIndexOf('.') + 1).toUpperCase(Locale.ROOT);
+                    fileExts.put(n.getId(), ext.length() > 4 ? ext.substring(0, 4) : ext);
+                } else if (n.getAttachmentName() != null) {
+                    fileExts.put(n.getId(), "DOSYA");
+                }
+            }
+
+            model.addAttribute("notes", sortedNotes);
+            model.addAttribute("likeCountByNoteId", likeCounts);
+            model.addAttribute("saveCountByNoteId", saveCounts);
+            model.addAttribute("likedNoteIds", likedIds);
+            model.addAttribute("savedNoteIds", savedIds);
+            model.addAttribute("noteDateByNoteId", noteDates);
+            model.addAttribute("fileExtByNoteId", fileExts);
+        }
+
         return "dashboard";
+    }
+
+    private List<Note> loadNotesForTab(User user, String tab, String query) {
+        return switch (tab) {
+            case "discover" -> noteService.getDiscoverNotes(user, query);
+            case "following" -> noteService.getFollowingNotes(user, query);
+            case "saved" -> noteInteractionService.getSavedNotes(user, query);
+            case "group" -> noteService.getGroupFeedNotes(user, query);
+            case "all", "private", "public", "archive" -> noteService.getMyNotes(user, tab, query);
+            default -> List.of();
+        };
+    }
+
+    private String buildCurrentUrl(String tab, String query, String cat, String sort) {
+        StringBuilder sb = new StringBuilder("/dashboard?tab=").append(tab);
+        if (!query.isEmpty()) {
+            sb.append("&q=").append(URLEncoder.encode(query, StandardCharsets.UTF_8));
+        }
+        if (!cat.isEmpty()) {
+            sb.append("&cat=").append(URLEncoder.encode(cat, StandardCharsets.UTF_8));
+        }
+        if (!"newest".equals(sort)) {
+            sb.append("&sort=").append(sort);
+        }
+        return sb.toString();
+    }
+
+    private Map<Long, String> toStatusNameMap(Map<Long, FollowStatus> map) {
+        Map<Long, String> result = new HashMap<>();
+        map.forEach((k, v) -> result.put(k, v.name()));
+        return result;
+    }
+
+    private String resolveTitle(String tab) {
+        return switch (tab) {
+            case "following" -> "Takip Edilenler";
+            case "people" -> "Takip Edebileceğin Kişiler";
+            case "saved" -> "Kaydedilenler";
+            case "all" -> "Notlarım";
+            case "private" -> "Kişisel Notlarım";
+            case "group" -> "Grup İçi Paylaşımlar";
+            case "public" -> "Herkese Açık Notlarım";
+            case "groups" -> "Çalışma Grupları";
+            case "archive" -> "Arşiv";
+            case "requests" -> "Takip İstekleri";
+            default -> "Keşfet";
+        };
+    }
+
+    private String resolveSearchPlaceholder(String tab) {
+        if ("people".equals(tab)) {
+            return "@kullanıcıadı ile kişi ara...";
+        }
+        if ("discover".equals(tab) || "following".equals(tab) || "saved".equals(tab)) {
+            return "@kullanıcıadı, başlık, kategori veya etiket ile ara...";
+        }
+        return "Başlık, kategori veya etiket ara...";
     }
 }
