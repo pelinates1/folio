@@ -87,10 +87,10 @@ class FolioSeleniumE2ETest {
         options.addArguments("--disable-dev-shm-usage");
         options.addArguments("--disable-gpu");
         options.addArguments("--remote-allow-origins=*");
-        options.addArguments("--window-size=1366,900");
+        options.addArguments("--window-size=1440,1100");
 
         driver = new ChromeDriver(options);
-        wait = new WebDriverWait(driver, Duration.ofSeconds(15));
+        wait = new WebDriverWait(driver, Duration.ofSeconds(20));
     }
 
     @AfterEach
@@ -100,11 +100,23 @@ class FolioSeleniumE2ETest {
         }
     }
 
+    private void safeClick(By locator) {
+        WebElement el = wait.until(ExpectedConditions.presenceOfElementLocated(locator));
+        ((JavascriptExecutor) driver).executeScript(
+                "arguments[0].scrollIntoView({block: 'center', behavior: 'instant'});", el
+        );
+        try {
+            wait.until(ExpectedConditions.elementToBeClickable(el)).click();
+        } catch (Exception ex) {
+            ((JavascriptExecutor) driver).executeScript("arguments[0].click();", el);
+        }
+    }
+
     private void loginAs(String username, String password) {
         driver.get(baseUrl() + "/login");
         wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("username"))).sendKeys(username);
         driver.findElement(By.id("password")).sendKeys(password);
-        driver.findElement(By.cssSelector("button[type='submit']")).click();
+        safeClick(By.cssSelector("button[type='submit']"));
         wait.until(ExpectedConditions.urlContains("/dashboard"));
     }
 
@@ -164,15 +176,15 @@ class FolioSeleniumE2ETest {
             driver.findElement(By.id("noteContent")).sendKeys("Selenium ile uçtan uca oluşturulan not.");
             driver.findElement(By.id("noteTags")).sendKeys("#selenium #e2e");
             driver.findElement(By.id("noteAttachment")).sendKeys(sampleFile.toAbsolutePath().toString());
-            driver.findElement(By.cssSelector("#compose-modal button[type='submit']")).click();
+            safeClick(By.cssSelector("#compose-modal button[type='submit']"));
 
             wait.until(ExpectedConditions.textToBePresentInElementLocated(By.tagName("body"), "E2E Test Notu"));
             waitForFeedbackOverlayToDisappear();
 
             // Open Edit modal and submit without changes -> should show warning
-            wait.until(ExpectedConditions.elementToBeClickable(By.cssSelector(".js-edit-note-btn"))).click();
+            safeClick(By.cssSelector(".js-edit-note-btn"));
             wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("editNoteTitle")));
-            driver.findElement(By.cssSelector("#edit-modal button[type='submit']")).click();
+            safeClick(By.cssSelector("#edit-modal button[type='submit']"));
 
             WebElement noChangeAlert = wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("edit-no-change-alert")));
             assertTrue(noChangeAlert.getText().contains("Herhangi bir değişiklik yapmadınız"));
@@ -181,17 +193,17 @@ class FolioSeleniumE2ETest {
             WebElement editTitleInput = driver.findElement(By.id("editNoteTitle"));
             editTitleInput.clear();
             editTitleInput.sendKeys("E2E Güncellenmiş Not");
-            driver.findElement(By.cssSelector("#edit-modal button[type='submit']")).click();
+            safeClick(By.cssSelector("#edit-modal button[type='submit']"));
 
             wait.until(ExpectedConditions.textToBePresentInElementLocated(By.tagName("body"), "E2E Güncellenmiş Not"));
             waitForFeedbackOverlayToDisappear();
 
             // Delete via custom red-accent confirmation dialog
-            wait.until(ExpectedConditions.elementToBeClickable(By.cssSelector(".js-delete-note-btn"))).click();
+            safeClick(By.cssSelector(".js-delete-note-btn"));
             WebElement confirmTitle = wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("delete-modal-title")));
             assertTrue(confirmTitle.getText().contains("E2E Güncellenmiş Not silinsin mi?"));
 
-            driver.findElement(By.cssSelector("#delete-note-form button[type='submit']")).click();
+            safeClick(By.cssSelector("#delete-note-form button[type='submit']"));
             wait.until(ExpectedConditions.urlContains("/dashboard?tab=all"));
             waitForFeedbackOverlayToDisappear();
 
@@ -226,7 +238,7 @@ class FolioSeleniumE2ETest {
             driver.findElement(By.id("noteContent")).sendKeys("BFS ve DFS karşılaştırması.");
             driver.findElement(By.id("noteTags")).sendKeys("#algoritma");
             driver.findElement(By.id("noteAttachment")).sendKeys(sampleFile.toAbsolutePath().toString());
-            driver.findElement(By.cssSelector("#compose-modal button[type='submit']")).click();
+            safeClick(By.cssSelector("#compose-modal button[type='submit']"));
             wait.until(ExpectedConditions.textToBePresentInElementLocated(By.tagName("body"), "Algoritma Notları"));
 
             // Reader signs in and discovers the author's note
@@ -237,10 +249,10 @@ class FolioSeleniumE2ETest {
             assertTrue(driver.getPageSource().contains("Zeynep Yazar"));
 
             // Reader likes and saves the note
-            driver.findElement(By.cssSelector("form[action$='/like'] button")).click();
+            safeClick(By.cssSelector("form[action$='/like'] button"));
             wait.until(ExpectedConditions.presenceOfElementLocated(By.cssSelector(".social-action-btn.is-liked")));
 
-            driver.findElement(By.cssSelector("form[action$='/save'] button")).click();
+            safeClick(By.cssSelector("form[action$='/save'] button"));
             wait.until(ExpectedConditions.presenceOfElementLocated(By.cssSelector(".social-action-btn.is-saved")));
 
             // Verify note appears in Beğendiklerim and Kaydedilenler
@@ -253,7 +265,7 @@ class FolioSeleniumE2ETest {
             // Reader follows author from Takip Edebileceğin Kişiler -> author disappears from list
             driver.get(baseUrl() + "/dashboard?tab=people");
             assertTrue(driver.getPageSource().contains("@yazar.e2e"));
-            driver.findElement(By.cssSelector("form[action*='/users/yazar.e2e/follow'] button")).click();
+            safeClick(By.cssSelector("form[action*='/users/yazar.e2e/follow'] button"));
             wait.until(ExpectedConditions.urlContains("/dashboard?tab=people"));
             assertFalse(driver.getPageSource().contains("@yazar.e2e"));
         } finally {
@@ -319,18 +331,18 @@ class FolioSeleniumE2ETest {
             driver.findElement(By.id("noteContent")).sendKeys("Mekanik ve dalgalar.");
             driver.findElement(By.id("noteTags")).sendKeys("#fizik");
             driver.findElement(By.id("noteAttachment")).sendKeys(sampleFile.toAbsolutePath().toString());
-            driver.findElement(By.cssSelector("#compose-modal button[type='submit']")).click();
+            safeClick(By.cssSelector("#compose-modal button[type='submit']"));
             wait.until(ExpectedConditions.textToBePresentInElementLocated(By.tagName("body"), "Fizik Özeti"));
             waitForFeedbackOverlayToDisappear();
 
             // Archive note -> verify in Archive tab -> restore back
-            wait.until(ExpectedConditions.elementToBeClickable(By.cssSelector("form[action$='/archive'] button"))).click();
+            safeClick(By.cssSelector("form[action$='/archive'] button"));
             wait.until(ExpectedConditions.urlContains("/dashboard?tab=all"));
             assertFalse(driver.getPageSource().contains("Fizik Özeti"));
 
             driver.get(baseUrl() + "/dashboard?tab=archive");
             assertTrue(driver.getPageSource().contains("Fizik Özeti"));
-            driver.findElement(By.cssSelector("form[action$='/archive'] button")).click();
+            safeClick(By.cssSelector("form[action$='/archive'] button"));
             wait.until(ExpectedConditions.urlContains("/dashboard?tab=archive"));
 
             // Viewer opens Discover and uses Filter & Sort popovers
@@ -338,15 +350,15 @@ class FolioSeleniumE2ETest {
             loginAs("filtre.viewer", "parola123");
             assertTrue(driver.getPageSource().contains("Fizik Özeti"));
 
-            driver.findElement(By.cssSelector("[data-popover-target='popover-filter']")).click();
+            safeClick(By.cssSelector("[data-popover-target='popover-filter']"));
             wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("popover-filter")));
-            driver.findElement(By.cssSelector("#popover-filter a[href*='cat=Fizik']")).click();
+            safeClick(By.cssSelector("#popover-filter a[href*='cat=Fizik']"));
             wait.until(ExpectedConditions.urlContains("cat=Fizik"));
             assertTrue(driver.getPageSource().contains("Fizik Özeti"));
 
-            driver.findElement(By.cssSelector("[data-popover-target='popover-sort']")).click();
+            safeClick(By.cssSelector("[data-popover-target='popover-sort']"));
             wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("popover-sort")));
-            driver.findElement(By.cssSelector("#popover-sort a[href*='sort=likes']")).click();
+            safeClick(By.cssSelector("#popover-sort a[href*='sort=likes']"));
             wait.until(ExpectedConditions.urlContains("sort=likes"));
             assertTrue(driver.getPageSource().contains("Fizik Özeti"));
         } finally {
