@@ -225,6 +225,7 @@
         setTimeout(() => {
             uploadOverlay.hidden = true;
             uploadOverlay.classList.remove('is-done', 'is-fading');
+            uploadOverlay.removeAttribute('data-action-feedback');
         }, 1480);
     }
 
@@ -252,6 +253,7 @@
         setTimeout(() => {
             uploadOverlay.hidden = true;
             uploadOverlay.classList.remove('is-done', 'is-fading');
+            uploadOverlay.removeAttribute('data-action-feedback');
         }, 1780);
     } else if (actionFeedback === 'updated') {
         playInstantComplete('Düzenlendi');

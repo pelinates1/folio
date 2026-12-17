@@ -85,10 +85,12 @@ class FolioSeleniumE2ETest {
         options.addArguments("--headless=new");
         options.addArguments("--no-sandbox");
         options.addArguments("--disable-dev-shm-usage");
+        options.addArguments("--disable-gpu");
+        options.addArguments("--remote-allow-origins=*");
         options.addArguments("--window-size=1366,900");
 
         driver = new ChromeDriver(options);
-        wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+        wait = new WebDriverWait(driver, Duration.ofSeconds(15));
     }
 
     @AfterEach
@@ -109,7 +111,8 @@ class FolioSeleniumE2ETest {
     private void waitForFeedbackOverlayToDisappear() {
         wait.until(d -> {
             WebElement overlay = d.findElement(By.id("upload-status-overlay"));
-            return !overlay.isDisplayed();
+            String feedback = overlay.getAttribute("data-action-feedback");
+            return (feedback == null || feedback.isBlank()) && !overlay.isDisplayed();
         });
     }
 

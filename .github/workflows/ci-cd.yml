@@ -72,8 +72,8 @@ jobs:
           distribution: "temurin"
           cache: "maven"
 
-      - name: Set up Chrome
-        uses: browser-actions/setup-chrome@v1
+      - name: Verify Chrome Installation
+        run: google-chrome --version
 
       - name: Run Selenium E2E Tests
         run: mvn -B test -Pe2e
