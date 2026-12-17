@@ -9,3 +9,4 @@ FOLİO projesini geliştirirken adım adım kullandığım prompt notları:
 - [05 - Çalışma Alanı, Keşfet Akışı, Not Paylaşımı ve Sosyal Profiller](05-workspace-notes-groups-and-social.md)
 - [06 - Profil Ad Soyad / Kullanıcı Adı Ayrımı, Notlarım Düzenleme ve Sol Menü Bölümleri](06-profile-identity-and-note-management.md)
 - [07 - Selenium E2E (Uçtan Uca) Tarayıcı Testleri](07-selenium-e2e-tests.md)
+- [08 - AI Agent Test Aşaması (Yapay Zekâ Destekli Test Ajanı)](08-ai-agent-test-stage.md)
