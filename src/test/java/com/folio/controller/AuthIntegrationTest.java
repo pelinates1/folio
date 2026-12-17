@@ -47,7 +47,8 @@ class AuthIntegrationTest {
         mockMvc.perform(post("/register")
                         .with(csrf())
                         .param("username", "pelin")
-                        .param("password", "parola123"))
+                        .param("password", "parola123")
+                        .param("confirmPassword", "parola123"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/login?registered=true"));
 
@@ -69,7 +70,7 @@ class AuthIntegrationTest {
 
         mockMvc.perform(post("/logout").with(csrf()).session(session))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/login?logout=true"));
+                .andExpect(redirectedUrl("/login"));
 
         mockMvc.perform(get("/dashboard").session(session))
                 .andExpect(status().is3xxRedirection())
@@ -77,17 +78,32 @@ class AuthIntegrationTest {
     }
 
     @Test
+    void registrationRejectsMismatchedConfirmPassword() throws Exception {
+        mockMvc.perform(post("/register")
+                        .with(csrf())
+                        .param("username", "pelin")
+                        .param("password", "parola123")
+                        .param("confirmPassword", "yanlis123"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Şifreler birbiriyle eşleşmiyor.")));
+
+        assertEquals(0, userRepository.count());
+    }
+
+    @Test
     void duplicateRegistrationShowsErrorMessage() throws Exception {
         mockMvc.perform(post("/register")
                         .with(csrf())
                         .param("username", "pelin")
-                        .param("password", "parola123"))
+                        .param("password", "parola123")
+                        .param("confirmPassword", "parola123"))
                 .andExpect(status().is3xxRedirection());
 
         mockMvc.perform(post("/register")
                         .with(csrf())
                         .param("username", "PELIN")
-                        .param("password", "baska123"))
+                        .param("password", "baska123")
+                        .param("confirmPassword", "baska123"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Bu kullanıcı adı zaten kullanılıyor.")));
 
@@ -99,7 +115,8 @@ class AuthIntegrationTest {
         mockMvc.perform(post("/register")
                         .with(csrf())
                         .param("username", "pelin")
-                        .param("password", "parola123"))
+                        .param("password", "parola123")
+                        .param("confirmPassword", "parola123"))
                 .andExpect(status().is3xxRedirection());
 
         mockMvc.perform(post("/login")

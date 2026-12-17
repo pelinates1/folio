@@ -29,9 +29,13 @@ public class SecurityConfig {
                         .failureUrl("/login?error=true")
                         .permitAll()
                 )
+                .rememberMe(remember -> remember
+                        .key("folio-remember-me-secret-key")
+                        .tokenValiditySeconds(7 * 24 * 60 * 60)
+                )
                 .logout(logout -> logout
                         .logoutUrl("/logout")
-                        .logoutSuccessUrl("/login?logout=true")
+                        .logoutSuccessUrl("/login")
                         .permitAll()
                 );
 

@@ -61,6 +61,17 @@ class AuthServiceTest {
     }
 
     @Test
+    void registerRejectsPasswordMismatch() {
+        IllegalArgumentException ex = assertThrows(
+                IllegalArgumentException.class,
+                () -> authService.register("pelin", "secret123", "farkli123")
+        );
+
+        assertEquals("Şifreler birbiriyle eşleşmiyor.", ex.getMessage());
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
     void registerRejectsDuplicateUsernameIgnoreCase() {
         when(userRepository.existsByUsernameLower("pelin")).thenReturn(true);
 

@@ -21,7 +21,6 @@ public class AuthController {
     @GetMapping("/login")
     public String loginPage(
             @RequestParam(value = "error", required = false) String error,
-            @RequestParam(value = "logout", required = false) String logout,
             @RequestParam(value = "registered", required = false) String registered,
             Authentication authentication,
             Model model
@@ -31,9 +30,6 @@ public class AuthController {
         }
         if (error != null) {
             model.addAttribute("errorMessage", "Kullanıcı adı veya şifre hatalı.");
-        }
-        if (logout != null) {
-            model.addAttribute("successMessage", "Çıkış yapıldı.");
         }
         if (registered != null) {
             model.addAttribute("successMessage", "Kayıt tamamlandı. Şimdi giriş yapabilirsiniz.");
@@ -53,10 +49,11 @@ public class AuthController {
     public String register(
             @RequestParam(value = "username", defaultValue = "") String username,
             @RequestParam(value = "password", defaultValue = "") String password,
+            @RequestParam(value = "confirmPassword", defaultValue = "") String confirmPassword,
             Model model
     ) {
         try {
-            authService.register(username, password);
+            authService.register(username, password, confirmPassword);
             return "redirect:/login?registered=true";
         } catch (IllegalArgumentException ex) {
             model.addAttribute("errorMessage", ex.getMessage());

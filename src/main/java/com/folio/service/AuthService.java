@@ -23,11 +23,16 @@ public class AuthService {
         this.passwordEncoder = passwordEncoder;
     }
 
-    /**
-     * Validates username and password, checks uniqueness, and stores a hashed user record.
-     */
     @Transactional
     public User register(String username, String rawPassword) {
+        return register(username, rawPassword, rawPassword);
+    }
+
+    /**
+     * Validates username, password, confirmation match, and uniqueness before storing a hashed user record.
+     */
+    @Transactional
+    public User register(String username, String rawPassword, String confirmPassword) {
         String normalizedUsername = username == null ? "" : username.trim();
         if (!USERNAME_PATTERN.matcher(normalizedUsername).matches()) {
             throw new IllegalArgumentException(
@@ -37,6 +42,10 @@ public class AuthService {
 
         if (rawPassword == null || rawPassword.isBlank() || rawPassword.length() < MIN_PASSWORD_LENGTH) {
             throw new IllegalArgumentException("Şifre en az 4 karakter olmalıdır.");
+        }
+
+        if (confirmPassword == null || !rawPassword.equals(confirmPassword)) {
+            throw new IllegalArgumentException("Şifreler birbiriyle eşleşmiyor.");
         }
 
         String canonicalUsername = normalizedUsername.toLowerCase(Locale.ROOT);
