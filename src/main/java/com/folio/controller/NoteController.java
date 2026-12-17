@@ -61,8 +61,35 @@ public class NoteController {
             User currentUser = requireUser(authentication);
             NoteVisibility vis = NoteVisibility.valueOf(visibility.toUpperCase(Locale.ROOT));
             noteService.createNote(currentUser, title, category, content, tags, vis, groupId, attachment);
-            redirectAttributes.addFlashAttribute("flashSuccess", "Not başarıyla kaydedildi.");
+            redirectAttributes.addFlashAttribute("actionFeedback", "uploaded");
         } catch (IllegalArgumentException ex) {
+            redirectAttributes.addFlashAttribute("flashError", ex.getMessage());
+        }
+        return "redirect:/dashboard?tab=" + returnTab;
+    }
+
+    @PostMapping("/notes/{id}/edit")
+    public String editNote(
+            @PathVariable Long id,
+            @RequestParam("title") String title,
+            @RequestParam(value = "category", defaultValue = "Genel") String category,
+            @RequestParam("content") String content,
+            @RequestParam(value = "tags", defaultValue = "") String tags,
+            @RequestParam(value = "visibility", defaultValue = "PRIVATE") String visibility,
+            @RequestParam(value = "groupId", required = false) Long groupId,
+            @RequestParam(value = "attachment", required = false) MultipartFile attachment,
+            @RequestParam(value = "returnTab", defaultValue = "all") String returnTab,
+            Authentication authentication,
+            RedirectAttributes redirectAttributes
+    ) {
+        try {
+            User currentUser = requireUser(authentication);
+            NoteVisibility vis = NoteVisibility.valueOf(visibility.toUpperCase(Locale.ROOT));
+            boolean changed = noteService.updateNote(id, currentUser, title, category, content, tags, vis, groupId, attachment);
+            if (changed) {
+                redirectAttributes.addFlashAttribute("actionFeedback", "updated");
+            }
+        } catch (IllegalArgumentException | SecurityException ex) {
             redirectAttributes.addFlashAttribute("flashError", ex.getMessage());
         }
         return "redirect:/dashboard?tab=" + returnTab;
@@ -92,7 +119,7 @@ public class NoteController {
     ) {
         try {
             noteService.deleteNote(id, requireUser(authentication));
-            redirectAttributes.addFlashAttribute("flashSuccess", "Not kalıcı olarak silindi.");
+            redirectAttributes.addFlashAttribute("actionFeedback", "deleted");
         } catch (IllegalArgumentException | SecurityException ex) {
             redirectAttributes.addFlashAttribute("flashError", ex.getMessage());
         }

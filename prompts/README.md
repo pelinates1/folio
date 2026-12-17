@@ -7,3 +7,4 @@ FOLİO projesini geliştirirken adım adım kullandığım prompt notları:
 - [03 - Mor Temalı Web Ana Sayfası, Giriş ve Kayıt Ekranı](03-login-and-registration.md)
 - [04 - Giriş ve Kayıt Sayfalarının Düzenlenmesi](04-auth-pages-ux-and-validation.md)
 - [05 - Çalışma Alanı, Keşfet Akışı, Not Paylaşımı ve Sosyal Profiller](05-workspace-notes-groups-and-social.md)
+- [06 - Profil Ad Soyad / Kullanıcı Adı Ayrımı, Notlarım Düzenleme ve Sol Menü Bölümleri](06-profile-identity-and-note-management.md)

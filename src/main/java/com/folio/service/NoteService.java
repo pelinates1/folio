@@ -101,6 +101,83 @@ public class NoteService {
     }
 
     @Transactional
+    public boolean updateNote(
+            Long noteId,
+            User actor,
+            String title,
+            String category,
+            String content,
+            String tags,
+            NoteVisibility visibility,
+            Long groupId,
+            MultipartFile attachment
+    ) {
+        Note note = noteRepository.findById(noteId)
+                .orElseThrow(() -> new IllegalArgumentException("Not bulunamadı."));
+        if (!noteAccessPolicy.canModify(note, actor)) {
+            throw new SecurityException("Bu notu düzenleme yetkiniz yok.");
+        }
+
+        String cleanTitle = title == null ? "" : title.trim();
+        if (cleanTitle.isEmpty() || cleanTitle.length() > 150) {
+            throw new IllegalArgumentException("Not başlığı 1-150 karakter olmalıdır.");
+        }
+        String cleanContent = content == null ? "" : content.trim();
+        if (cleanContent.isEmpty()) {
+            throw new IllegalArgumentException("Not içeriği boş olamaz.");
+        }
+        String cleanCategory = (category == null || category.isBlank()) ? "Genel" : category.trim();
+        String cleanTags = tags == null ? "" : tags.trim();
+        NoteVisibility resolvedVisibility = visibility == null ? NoteVisibility.PRIVATE : visibility;
+
+        StudyGroup targetGroup = null;
+        if (resolvedVisibility == NoteVisibility.GROUP) {
+            if (groupId == null) {
+                throw new IllegalArgumentException("Grup içi paylaşım için bir çalışma grubu seçmelisiniz.");
+            }
+            if (!groupService.isMember(groupId, actor.getId())) {
+                throw new IllegalArgumentException("Yalnızca üyesi olduğunuz gruplarda not paylaşabilirsiniz.");
+            }
+            targetGroup = studyGroupRepository.findById(groupId)
+                    .orElseThrow(() -> new IllegalArgumentException("Seçilen çalışma grubu bulunamadı."));
+        }
+
+        boolean hasNewAttachment = attachment != null && !attachment.isEmpty();
+        Long oldGroupId = note.getGroup() != null ? note.getGroup().getId() : null;
+        Long newGroupId = targetGroup != null ? targetGroup.getId() : null;
+
+        boolean changed = !java.util.Objects.equals(note.getTitle(), cleanTitle)
+                || !java.util.Objects.equals(note.getCategory(), cleanCategory)
+                || !java.util.Objects.equals(note.getContent(), cleanContent)
+                || !java.util.Objects.equals(note.getTags() == null ? "" : note.getTags(), cleanTags)
+                || note.getVisibility() != resolvedVisibility
+                || !java.util.Objects.equals(oldGroupId, newGroupId)
+                || hasNewAttachment;
+
+        if (!changed) {
+            return false;
+        }
+
+        note.setTitle(cleanTitle);
+        note.setCategory(cleanCategory);
+        note.setContent(cleanContent);
+        note.setTags(cleanTags);
+        note.setVisibility(resolvedVisibility);
+        note.setGroup(targetGroup);
+
+        if (hasNewAttachment) {
+            String oldFile = note.getAttachmentStoredName();
+            FileStorageService.StoredFile stored = fileStorageService.storeNoteAttachment(attachment);
+            note.setAttachmentName(stored.originalName());
+            note.setAttachmentStoredName(stored.storedName());
+            fileStorageService.deleteQuietly(oldFile);
+        }
+
+        noteRepository.save(note);
+        return true;
+    }
+
+    @Transactional
     public void toggleArchive(Long noteId, User actor) {
         Note note = noteRepository.findById(noteId)
                 .orElseThrow(() -> new IllegalArgumentException("Not bulunamadı."));
@@ -142,6 +219,7 @@ public class NoteService {
         Set<Long> followingIds = followService.getAcceptedFollowingIds(viewer);
         return noteRepository.findByVisibilityAndArchivedFalseOrderByCreatedAtDesc(NoteVisibility.PUBLIC)
                 .stream()
+                .filter(note -> !note.getOwner().getId().equals(viewer.getId()))
                 .filter(note -> noteAccessPolicy.canView(
                         note, viewer, false, followingIds.contains(note.getOwner().getId())
                 ))
@@ -172,6 +250,10 @@ public class NoteService {
                     owner.getId(), NoteVisibility.PUBLIC
             );
             case "archive" -> noteRepository.findByOwnerIdAndArchivedTrueOrderByUpdatedAtDesc(owner.getId());
+            case "documents" -> noteRepository.findByOwnerIdAndArchivedFalseOrderByCreatedAtDesc(owner.getId())
+                    .stream()
+                    .filter(n -> n.getAttachmentName() != null && !n.getAttachmentName().isBlank())
+                    .toList();
             default -> noteRepository.findByOwnerIdAndArchivedFalseOrderByCreatedAtDesc(owner.getId());
         };
         return notes.stream().filter(note -> matchesQuery(note, query)).toList();

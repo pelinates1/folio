@@ -249,4 +249,88 @@ class NoteAndSocialIntegrationTest {
                 .andExpect(content().string(containsString("İlk Not")))
                 .andExpect(content().string(not(containsString("Popüler Not"))));
     }
+
+    @Test
+    void ownerCanEditNoteAndOtherUserCannot() throws Exception {
+        mockMvc.perform(post("/notes")
+                        .with(user("alice"))
+                        .with(csrf())
+                        .param("title", "Eski Başlık")
+                        .param("category", "Genel")
+                        .param("content", "Eski içerik")
+                        .param("tags", "#eski")
+                        .param("visibility", "PRIVATE"))
+                .andExpect(status().is3xxRedirection());
+
+        Long noteId = noteRepository.findAll().get(0).getId();
+
+        // Owner updates note
+        mockMvc.perform(post("/notes/" + noteId + "/edit")
+                        .with(user("alice"))
+                        .with(csrf())
+                        .param("title", "Yeni Başlık")
+                        .param("category", "Matematik")
+                        .param("content", "Güncel içerik")
+                        .param("tags", "#yeni")
+                        .param("visibility", "PUBLIC")
+                        .param("returnTab", "all"))
+                .andExpect(status().is3xxRedirection());
+
+        Note updated = noteRepository.findById(noteId).orElseThrow();
+        assertEquals("Yeni Başlık", updated.getTitle());
+        assertEquals("Matematik", updated.getCategory());
+        assertEquals("Güncel içerik", updated.getContent());
+
+        // Another user cannot overwrite Alice's note
+        mockMvc.perform(post("/notes/" + noteId + "/edit")
+                        .with(user("bob"))
+                        .with(csrf())
+                        .param("title", "Yetkisiz")
+                        .param("category", "Genel")
+                        .param("content", "Hack")
+                        .param("visibility", "PUBLIC"))
+                .andExpect(status().is3xxRedirection());
+
+        assertEquals("Yeni Başlık", noteRepository.findById(noteId).orElseThrow().getTitle());
+    }
+
+    @Test
+    void discoverExcludesOwnNotesWhileLikedAndDocumentsTabsWork() throws Exception {
+        MockMultipartFile file = new MockMultipartFile(
+                "attachment", "odev.pdf", "application/pdf", "%PDF-1.4 demo".getBytes()
+        );
+
+        mockMvc.perform(multipart("/notes")
+                        .file(file)
+                        .with(user("alice"))
+                        .with(csrf())
+                        .param("title", "Alice Kendi Notu")
+                        .param("category", "Genel")
+                        .param("content", "İçerik")
+                        .param("visibility", "PUBLIC"))
+                .andExpect(status().is3xxRedirection());
+
+        Long noteId = noteRepository.findAll().get(0).getId();
+
+        // Alice does NOT see her own note in Discover, but sees it in Documents and Profile
+        mockMvc.perform(get("/dashboard?tab=discover").with(user("alice")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(not(containsString("Alice Kendi Notu"))));
+
+        mockMvc.perform(get("/dashboard?tab=documents").with(user("alice")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Alice Kendi Notu")));
+
+        mockMvc.perform(get("/profile").with(user("alice")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Alice Kendi Notu")));
+
+        // Bob likes Alice's note and sees it in Beğendiklerim
+        mockMvc.perform(post("/notes/" + noteId + "/like").with(user("bob")).with(csrf()))
+                .andExpect(status().is3xxRedirection());
+
+        mockMvc.perform(get("/dashboard?tab=liked").with(user("bob")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Alice Kendi Notu")));
+    }
 }

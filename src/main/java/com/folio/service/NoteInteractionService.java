@@ -90,19 +90,36 @@ public class NoteInteractionService {
     }
 
     @Transactional(readOnly = true)
+    public List<Note> getLikedNotes(User user, String query) {
+        String q = query == null ? "" : query.trim().toLowerCase();
+        return noteLikeRepository.findByUserId(user.getId()).stream()
+                .sorted((a, b) -> {
+                    if (a.getCreatedAt() == null || b.getCreatedAt() == null) return 0;
+                    return b.getCreatedAt().compareTo(a.getCreatedAt());
+                })
+                .map(NoteLike::getNote)
+                .filter(n -> !n.isArchived())
+                .filter(n -> matchesQuery(n, q))
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
     public List<Note> getSavedNotes(User user, String query) {
         String q = query == null ? "" : query.trim().toLowerCase();
         return noteSaveRepository.findByUserIdOrderByCreatedAtDesc(user.getId()).stream()
                 .map(NoteSave::getNote)
                 .filter(n -> !n.isArchived())
-                .filter(n -> {
-                    if (q.isEmpty()) return true;
-                    String title = n.getTitle() == null ? "" : n.getTitle().toLowerCase();
-                    String cat = n.getCategory() == null ? "" : n.getCategory().toLowerCase();
-                    String tags = n.getTags() == null ? "" : n.getTags().toLowerCase();
-                    String owner = n.getOwner().getUsernameLower();
-                    return title.contains(q) || cat.contains(q) || tags.contains(q) || owner.contains(q.startsWith("@") ? q.substring(1) : q);
-                })
+                .filter(n -> matchesQuery(n, q))
                 .toList();
+    }
+
+    private boolean matchesQuery(Note n, String q) {
+        if (q.isEmpty()) return true;
+        String title = n.getTitle() == null ? "" : n.getTitle().toLowerCase();
+        String cat = n.getCategory() == null ? "" : n.getCategory().toLowerCase();
+        String tags = n.getTags() == null ? "" : n.getTags().toLowerCase();
+        String owner = n.getOwner().getUsernameLower();
+        return title.contains(q) || cat.contains(q) || tags.contains(q)
+                || owner.contains(q.startsWith("@") ? q.substring(1) : q);
     }
 }

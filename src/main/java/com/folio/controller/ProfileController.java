@@ -4,12 +4,17 @@ import com.folio.model.User;
 import com.folio.repository.UserRepository;
 import com.folio.service.AuthService;
 import com.folio.service.FollowService;
+import com.folio.service.NoteService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -37,17 +42,23 @@ public class ProfileController {
     private final UserRepository userRepository;
     private final AuthService authService;
     private final FollowService followService;
+    private final NoteService noteService;
+    private final UserDetailsService userDetailsService;
     private final Path avatarStorageDir;
 
     public ProfileController(
             UserRepository userRepository,
             AuthService authService,
             FollowService followService,
+            NoteService noteService,
+            UserDetailsService userDetailsService,
             @Value("${folio.upload.dir:./uploads}") String uploadDir
     ) {
         this.userRepository = userRepository;
         this.authService = authService;
         this.followService = followService;
+        this.noteService = noteService;
+        this.userDetailsService = userDetailsService;
         this.avatarStorageDir = Paths.get(uploadDir, "avatars").toAbsolutePath().normalize();
     }
 
@@ -116,6 +127,35 @@ public class ProfileController {
         }
     }
 
+    @PostMapping("/profile/info")
+    public String updateProfileInfo(
+            @RequestParam(value = "fullName", defaultValue = "") String fullName,
+            @RequestParam(value = "username", defaultValue = "") String newUsername,
+            Authentication authentication,
+            Model model
+    ) {
+        Authentication effectiveAuth = authentication;
+        try {
+            User updated = authService.updateProfileInfo(authentication.getName(), fullName, newUsername);
+            if (!updated.getUsername().equals(authentication.getName())) {
+                UserDetails updatedDetails = userDetailsService.loadUserByUsername(updated.getUsername());
+                UsernamePasswordAuthenticationToken newAuth = new UsernamePasswordAuthenticationToken(
+                        updatedDetails,
+                        authentication.getCredentials(),
+                        updatedDetails.getAuthorities()
+                );
+                newAuth.setDetails(authentication.getDetails());
+                SecurityContextHolder.getContext().setAuthentication(newAuth);
+                effectiveAuth = newAuth;
+            }
+            model.addAttribute("infoSuccess", "Profil bilgileriniz güncellendi.");
+        } catch (IllegalArgumentException ex) {
+            model.addAttribute("infoError", ex.getMessage());
+        }
+        populateProfileModel(effectiveAuth, model);
+        return "profile";
+    }
+
     @PostMapping("/profile/privacy")
     public String updatePrivacy(
             @RequestParam(value = "privateAccount", defaultValue = "false") boolean privateAccount,
@@ -155,16 +195,23 @@ public class ProfileController {
     private void populateProfileModel(Authentication authentication, Model model) {
         String username = authentication.getName();
         model.addAttribute("username", username);
+        model.addAttribute("displayName", username);
+        model.addAttribute("fullName", "");
         model.addAttribute("userInitial", username.substring(0, 1).toUpperCase(Locale.ROOT));
 
         userRepository.findByUsernameLower(username.toLowerCase(Locale.ROOT)).ifPresent(user -> {
+            model.addAttribute("username", user.getUsername());
+            model.addAttribute("displayName", user.getDisplayName());
+            model.addAttribute("fullName", user.getFullName() != null ? user.getFullName() : "");
+            model.addAttribute("userInitial", user.getDisplayInitial());
             model.addAttribute("isPrivateAccount", user.isPrivateAccount());
             model.addAttribute("pendingCount", followService.getPendingRequestsFor(user).size());
+            model.addAttribute("myNotes", noteService.getMyNotes(user, "all", ""));
             if (user.getCreatedAt() != null) {
                 model.addAttribute("joinedDate", DATE_FORMATTER.format(user.getCreatedAt()));
             }
             if (user.getAvatarFilename() != null && !user.getAvatarFilename().isBlank()) {
-                model.addAttribute("avatarUrl", "/profile/avatar/" + username);
+                model.addAttribute("avatarUrl", "/profile/avatar/" + user.getUsername());
             }
         });
     }

@@ -9,6 +9,7 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
 import java.time.LocalDateTime;
+import java.util.Locale;
 
 @Entity
 @Table(name = "users")
@@ -26,6 +27,9 @@ public class User {
 
     @Column(nullable = false)
     private String passwordHash;
+
+    @Column(length = 80)
+    private String fullName;
 
     @Column(length = 255)
     private String avatarFilename;
@@ -78,6 +82,23 @@ public class User {
 
     public void setPasswordHash(String passwordHash) {
         this.passwordHash = passwordHash;
+    }
+
+    public String getFullName() {
+        return fullName;
+    }
+
+    public void setFullName(String fullName) {
+        this.fullName = fullName;
+    }
+
+    public String getDisplayName() {
+        return (fullName != null && !fullName.isBlank()) ? fullName.trim() : username;
+    }
+
+    public String getDisplayInitial() {
+        String name = getDisplayName();
+        return (name != null && !name.isBlank()) ? name.substring(0, 1).toUpperCase(Locale.ROOT) : "F";
     }
 
     public String getAvatarFilename() {

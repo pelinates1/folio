@@ -29,7 +29,7 @@
                     <span th:unless="${targetAvatarUrl}" class="avatar-circle avatar-lg" th:text="${targetInitial}">U</span>
                     <div>
                         <h1>
-                            <span th:text="${targetUser.username}">kullanici</span>
+                            <span th:text="${targetUser.displayName}">Ad Soyad</span>
                             <span th:if="${targetUser.privateAccount}" title="Gizli hesap">&#128274;</span>
                         </h1>
                         <p th:text="'@' + ${targetUser.username}">@kullanici</p>

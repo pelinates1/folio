@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Profil ve Ayarlar - FOLİO</title>
-    <link rel="stylesheet" th:href="@{/css/style.css(v=6)}">
+    <link rel="stylesheet" th:href="@{/css/style.css(v=16)}">
 </head>
 <body class="app-body">
 <header class="x-header">
@@ -31,7 +31,7 @@
     </div>
 
     <div class="x-drawer-identity">
-        <strong th:text="${username}">kullanici</strong>
+        <strong th:text="${displayName}">Ad Soyad</strong>
         <span th:text="'@' + ${username}">@kullanici</span>
     </div>
 
@@ -44,6 +44,10 @@
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
             <span>Notlarım</span>
         </a>
+        <a href="/dashboard?tab=documents" class="x-drawer-item">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <span>Belgelerim</span>
+        </a>
         <a href="/dashboard?tab=private" class="x-drawer-item">
             <span class="nav-dot dot-red"></span>
             <span>Kişisel</span>
@@ -55,6 +59,14 @@
         <a href="/dashboard?tab=public" class="x-drawer-item">
             <span class="nav-dot dot-green"></span>
             <span>Herkese Açık</span>
+        </a>
+        <a href="/dashboard?tab=liked" class="x-drawer-item">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            <span>Beğendiklerim</span>
+        </a>
+        <a href="/dashboard?tab=saved" class="x-drawer-item">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+            <span>Kaydedilenler</span>
         </a>
         <a href="/dashboard?tab=groups" class="x-drawer-item">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
@@ -98,7 +110,8 @@
                 <img th:if="${avatarUrl}" th:src="${avatarUrl}" alt="Profil fotoğrafı" class="avatar-img avatar-img-lg">
                 <span th:unless="${avatarUrl}" class="avatar-circle avatar-lg" th:text="${userInitial}">P</span>
                 <div>
-                    <h1 th:text="${username}">kullanici</h1>
+                    <h1 th:text="${displayName}">Ad Soyad</h1>
+                    <p class="muted-sm" th:text="'@' + ${username}">@kullanici</p>
                     <p th:if="${joinedDate}" th:text="'Katılım tarihi: ' + ${joinedDate}">Katılım tarihi</p>
                 </div>
             </div>
@@ -112,6 +125,30 @@
                     <input id="avatar" name="avatar" type="file" accept=".png,.jpg,.jpeg,.webp" class="file-input" required>
                     <button type="submit" class="btn btn-primary btn-sm btn-pill">Kaydet</button>
                 </div>
+            </form>
+        </section>
+
+        <section class="profile-card">
+            <h2>Profil Bilgileri</h2>
+            <div class="alert alert-error" th:if="${infoError}" th:text="${infoError}">Hata</div>
+            <div class="alert alert-success" th:if="${infoSuccess}" th:text="${infoSuccess}">Güncellendi</div>
+
+            <form th:action="@{/profile/info}" method="post" class="profile-form">
+                <div class="form-group">
+                    <label for="fullName">Ad Soyad</label>
+                    <input id="fullName" name="fullName" type="text" class="form-control"
+                           th:value="${fullName}" maxlength="80" placeholder="Adın ve soyadın">
+                    <span class="form-hint">Profilinde ve paylaşımlarında üstte görünen adın. İstediğin zaman değiştirebilirsin.</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="profileUsername">Kullanıcı Adı</label>
+                    <input id="profileUsername" name="username" type="text" class="form-control"
+                           th:value="${username}" minlength="3" maxlength="40" required>
+                    <span class="form-hint">Benzersiz @kullanıcıadın (her kullanıcı adı yalnızca 1 kişiye ait olabilir).</span>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-sm btn-pill">Bilgileri Kaydet</button>
             </form>
         </section>
 
@@ -190,10 +227,41 @@
                 <button type="submit" class="btn btn-primary">Şifreyi Güncelle</button>
             </form>
         </section>
+
+        <section class="profile-card">
+            <div class="group-card-head" style="margin-bottom: 14px;">
+                <h2>Paylaşımlarım</h2>
+                <a href="/dashboard?tab=all" class="clear-filters-link">Tümünü Yönet</a>
+            </div>
+
+            <div class="feed-list" th:if="${myNotes != null and !myNotes.isEmpty()}">
+                <article class="note-post note-post-vibrant" th:each="note : ${myNotes}">
+                    <div class="note-post-head">
+                        <span class="cat-pill" th:text="${note.category}">Kategori</span>
+                        <div class="post-badges">
+                            <span class="vis-pill vis-private" th:if="${note.visibility.name() == 'PRIVATE'}">Kişisel</span>
+                            <span class="vis-pill vis-group" th:if="${note.visibility.name() == 'GROUP'}">Grup İçi</span>
+                            <span class="vis-pill vis-public" th:if="${note.visibility.name() == 'PUBLIC'}">Herkese Açık</span>
+                        </div>
+                    </div>
+                    <h3 class="note-post-title" th:text="${note.title}">Başlık</h3>
+                    <p class="note-post-body" th:text="${note.content}">İçerik</p>
+                    <div class="note-post-tags" th:if="${note.tags != null and !note.tags.isBlank()}" th:text="${note.tags}">#etiket</div>
+                    <div class="note-footer-bar" th:if="${note.attachmentName != null}">
+                        <a th:href="@{'/notes/' + ${note.id} + '/attachment'}" class="social-action-btn social-download-btn">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                            <span th:text="${note.attachmentName}">belge</span>
+                        </a>
+                    </div>
+                </article>
+            </div>
+
+            <p class="muted-sm" th:if="${myNotes == null or myNotes.isEmpty()}">Henüz paylaştığın bir not yok.</p>
+        </section>
     </div>
 </main>
 
-<script th:src="@{/js/app-ui.js(v=3)}" defer></script>
+<script th:src="@{/js/app-ui.js(v=8)}" defer></script>
 <script th:src="@{/js/auth-ui.js(v=2)}" defer></script>
 </body>
 </html>

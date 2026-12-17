@@ -49,7 +49,8 @@ public class FollowController {
         List<Note> visibleNotes = canSeeNotes ? noteService.getVisibleProfileNotes(target, viewer) : List.of();
 
         model.addAttribute("username", viewer.getUsername());
-        model.addAttribute("userInitial", viewer.getUsername().substring(0, 1).toUpperCase(Locale.ROOT));
+        model.addAttribute("displayName", viewer.getDisplayName());
+        model.addAttribute("userInitial", viewer.getDisplayInitial());
         model.addAttribute("isPrivateAccount", viewer.isPrivateAccount());
         model.addAttribute("pendingCount", followService.getPendingRequestsFor(viewer).size());
         if (viewer.getAvatarFilename() != null && !viewer.getAvatarFilename().isBlank()) {
@@ -57,7 +58,7 @@ public class FollowController {
         }
 
         model.addAttribute("targetUser", target);
-        model.addAttribute("targetInitial", target.getUsername().substring(0, 1).toUpperCase(Locale.ROOT));
+        model.addAttribute("targetInitial", target.getDisplayInitial());
         if (target.getAvatarFilename() != null && !target.getAvatarFilename().isBlank()) {
             model.addAttribute("targetAvatarUrl", "/profile/avatar/" + target.getUsername());
         }

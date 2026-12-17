@@ -81,4 +81,36 @@ public class AuthService {
         user.setPasswordHash(passwordEncoder.encode(newPassword));
         userRepository.save(user);
     }
+
+    /**
+     * Updates the user's display full name and optionally their unique username.
+     */
+    @Transactional
+    public User updateProfileInfo(String currentUsername, String fullName, String newUsername) {
+        String currentCanonical = currentUsername == null ? "" : currentUsername.trim().toLowerCase(Locale.ROOT);
+        User user = userRepository.findByUsernameLower(currentCanonical)
+                .orElseThrow(() -> new IllegalArgumentException("Kullanıcı bulunamadı."));
+
+        String cleanFullName = fullName == null ? "" : fullName.trim();
+        if (cleanFullName.length() > 80) {
+            throw new IllegalArgumentException("Ad soyad en fazla 80 karakter olabilir.");
+        }
+        user.setFullName(cleanFullName.isEmpty() ? null : cleanFullName);
+
+        String normalizedNewUsername = newUsername == null ? "" : newUsername.trim();
+        if (!USERNAME_PATTERN.matcher(normalizedNewUsername).matches()) {
+            throw new IllegalArgumentException(
+                    "Kullanıcı adı 3-40 karakter olmalı ve sadece harf, rakam, nokta, tire veya alt çizgi içermelidir."
+            );
+        }
+
+        String newCanonical = normalizedNewUsername.toLowerCase(Locale.ROOT);
+        if (!newCanonical.equals(user.getUsernameLower()) && userRepository.existsByUsernameLower(newCanonical)) {
+            throw new IllegalArgumentException("Bu kullanıcı adı başka bir kullanıcı tarafından kullanılıyor.");
+        }
+
+        user.setUsername(normalizedNewUsername);
+        user.setUsernameLower(newCanonical);
+        return userRepository.save(user);
+    }
 }

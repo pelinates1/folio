@@ -56,11 +56,207 @@
     if (composeBackdrop) composeBackdrop.addEventListener('click', closeCompose);
 
     if (visibilitySelect && groupWrap) {
+        const groupSelect = document.getElementById('noteGroupId');
         const syncGroupField = () => {
-            groupWrap.hidden = visibilitySelect.value !== 'GROUP';
+            const isGroup = visibilitySelect.value === 'GROUP';
+            groupWrap.hidden = !isGroup;
+            if (groupSelect) groupSelect.required = isGroup;
         };
         visibilitySelect.addEventListener('change', syncGroupField);
         syncGroupField();
+    }
+
+    // 2b. Edit Note Modal
+    const editModal = document.getElementById('edit-modal');
+    const editBackdrop = document.getElementById('edit-backdrop');
+    const closeEditBtn = document.getElementById('close-edit-btn');
+    const editForm = document.getElementById('edit-note-form');
+    const editTitle = document.getElementById('editNoteTitle');
+    const editCategory = document.getElementById('editNoteCategory');
+    const editVisibility = document.getElementById('editNoteVisibility');
+    const editGroupWrap = document.getElementById('editNoteGroupWrap');
+    const editGroupId = document.getElementById('editNoteGroupId');
+    const editContent = document.getElementById('editNoteContent');
+    const editTags = document.getElementById('editNoteTags');
+    const editAttachment = document.getElementById('editNoteAttachment');
+    const editNoChangeAlert = document.getElementById('edit-no-change-alert');
+    let editInitialState = null;
+
+    function syncEditGroupField() {
+        if (!editVisibility || !editGroupWrap) return;
+        const isGroup = editVisibility.value === 'GROUP';
+        editGroupWrap.hidden = !isGroup;
+        if (editGroupId) editGroupId.required = isGroup;
+    }
+
+    function openEditModal(btn) {
+        if (!editModal || !editBackdrop || !editForm) return;
+        const id = btn.getAttribute('data-id');
+        editForm.setAttribute('action', '/notes/' + id + '/edit');
+        if (editTitle) editTitle.value = btn.getAttribute('data-title') || '';
+        if (editCategory) editCategory.value = btn.getAttribute('data-category') || '';
+        if (editContent) editContent.value = btn.getAttribute('data-content') || '';
+        if (editTags) editTags.value = btn.getAttribute('data-tags') || '';
+        if (editVisibility) editVisibility.value = btn.getAttribute('data-visibility') || 'PRIVATE';
+        if (editGroupId) editGroupId.value = btn.getAttribute('data-group-id') || '';
+        if (editAttachment) editAttachment.value = '';
+        if (editNoChangeAlert) editNoChangeAlert.hidden = true;
+
+        editInitialState = {
+            title: (editTitle ? editTitle.value : '').trim(),
+            category: (editCategory ? editCategory.value : '').trim(),
+            content: (editContent ? editContent.value : '').trim(),
+            tags: (editTags ? editTags.value : '').trim(),
+            visibility: editVisibility ? editVisibility.value : 'PRIVATE',
+            groupId: editGroupId ? editGroupId.value : ''
+        };
+
+        syncEditGroupField();
+        editModal.classList.add('is-open');
+        editBackdrop.classList.add('is-open');
+        editModal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+    }
+
+    if (editForm) {
+        editForm.addEventListener('submit', (e) => {
+            if (!editInitialState) return;
+            const hasNewFile = editAttachment && editAttachment.files && editAttachment.files.length > 0;
+            const currentGroup = (editVisibility && editVisibility.value === 'GROUP' && editGroupId) ? editGroupId.value : '';
+            const initialGroup = editInitialState.visibility === 'GROUP' ? editInitialState.groupId : '';
+
+            const unchanged = !hasNewFile
+                && (editTitle ? editTitle.value.trim() : '') === editInitialState.title
+                && (editCategory ? editCategory.value.trim() : '') === editInitialState.category
+                && (editContent ? editContent.value.trim() : '') === editInitialState.content
+                && (editTags ? editTags.value.trim() : '') === editInitialState.tags
+                && (editVisibility ? editVisibility.value : 'PRIVATE') === editInitialState.visibility
+                && currentGroup === initialGroup;
+
+            if (unchanged) {
+                e.preventDefault();
+                if (editNoChangeAlert) editNoChangeAlert.hidden = false;
+            }
+        });
+
+        [editTitle, editCategory, editContent, editTags, editVisibility, editGroupId, editAttachment].forEach((el) => {
+            if (!el) return;
+            const hideAlert = () => { if (editNoChangeAlert) editNoChangeAlert.hidden = true; };
+            el.addEventListener('input', hideAlert);
+            el.addEventListener('change', hideAlert);
+        });
+    }
+
+    function closeEditModal() {
+        if (!editModal || !editBackdrop) return;
+        editModal.classList.remove('is-open');
+        editBackdrop.classList.remove('is-open');
+        editModal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+    }
+
+    document.querySelectorAll('.js-edit-note-btn').forEach((btn) => {
+        btn.addEventListener('click', () => openEditModal(btn));
+    });
+    if (closeEditBtn) closeEditBtn.addEventListener('click', closeEditModal);
+    if (editBackdrop) editBackdrop.addEventListener('click', closeEditModal);
+    if (editVisibility) editVisibility.addEventListener('change', syncEditGroupField);
+
+    // 2c. Centered Delete Confirmation Modal
+    const deleteModal = document.getElementById('delete-modal');
+    const deleteBackdrop = document.getElementById('delete-backdrop');
+    const cancelDeleteBtn = document.getElementById('cancel-delete-btn');
+    const deleteForm = document.getElementById('delete-note-form');
+    const deleteTitle = document.getElementById('delete-modal-title');
+
+    function openDeleteModal(btn) {
+        if (!deleteModal || !deleteBackdrop || !deleteForm) return;
+        const id = btn.getAttribute('data-id');
+        const title = btn.getAttribute('data-title') || '';
+        deleteForm.setAttribute('action', '/notes/' + id + '/delete');
+        if (deleteTitle) {
+            deleteTitle.textContent = title ? title + ' silinsin mi?' : 'Not silinsin mi?';
+        }
+        deleteModal.classList.add('is-open');
+        deleteBackdrop.classList.add('is-open');
+        deleteModal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeDeleteModal() {
+        if (!deleteModal || !deleteBackdrop) return;
+        deleteModal.classList.remove('is-open');
+        deleteBackdrop.classList.remove('is-open');
+        deleteModal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+    }
+
+    document.querySelectorAll('.js-delete-note-btn').forEach((btn) => {
+        btn.addEventListener('click', () => openDeleteModal(btn));
+    });
+    if (cancelDeleteBtn) cancelDeleteBtn.addEventListener('click', closeDeleteModal);
+    if (deleteBackdrop) deleteBackdrop.addEventListener('click', closeDeleteModal);
+
+    // 2d. Purple Ring -> Checkmark Feedback ("Yüklendi" / "Düzenlendi" / "Silindi")
+    const uploadOverlay = document.getElementById('upload-status-overlay');
+    const uploadLabel = document.getElementById('upload-status-label');
+
+    function showUploadingSpinner() {
+        if (!uploadOverlay) return;
+        uploadOverlay.hidden = false;
+        uploadOverlay.classList.remove('is-done', 'is-fading');
+        uploadOverlay.classList.add('is-loading');
+        if (uploadLabel) uploadLabel.textContent = 'Yükleniyor...';
+    }
+
+    function playInstantComplete(labelText) {
+        if (!uploadOverlay) return;
+        uploadOverlay.hidden = false;
+        uploadOverlay.classList.remove('is-loading', 'is-done', 'is-fading');
+        if (uploadLabel) uploadLabel.textContent = labelText;
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                uploadOverlay.classList.add('is-done');
+            });
+        });
+        setTimeout(() => {
+            uploadOverlay.classList.add('is-fading');
+        }, 1150);
+        setTimeout(() => {
+            uploadOverlay.hidden = true;
+            uploadOverlay.classList.remove('is-done', 'is-fading');
+        }, 1480);
+    }
+
+    // Only show "Yükleniyor..." spinner for new note upload (NOT edit/delete)
+    const createNoteForm = document.querySelector('.js-create-note-form');
+    if (createNoteForm) {
+        createNoteForm.addEventListener('submit', () => {
+            if (createNoteForm.checkValidity()) {
+                showUploadingSpinner();
+            }
+        });
+    }
+
+    const actionFeedback = uploadOverlay ? uploadOverlay.getAttribute('data-action-feedback') : '';
+    if (actionFeedback === 'uploaded') {
+        showUploadingSpinner();
+        setTimeout(() => {
+            uploadOverlay.classList.remove('is-loading');
+            uploadOverlay.classList.add('is-done');
+            if (uploadLabel) uploadLabel.textContent = 'Yüklendi';
+        }, 420);
+        setTimeout(() => {
+            uploadOverlay.classList.add('is-fading');
+        }, 1450);
+        setTimeout(() => {
+            uploadOverlay.hidden = true;
+            uploadOverlay.classList.remove('is-done', 'is-fading');
+        }, 1780);
+    } else if (actionFeedback === 'updated') {
+        playInstantComplete('Düzenlendi');
+    } else if (actionFeedback === 'deleted') {
+        playInstantComplete('Silindi');
     }
 
     // 3. Separate Filter & Sort Popovers
@@ -100,6 +296,8 @@
         if (e.key === 'Escape') {
             closeDrawer();
             closeCompose();
+            closeEditModal();
+            closeDeleteModal();
             closeAllPopovers();
         }
     });

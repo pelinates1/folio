@@ -36,10 +36,10 @@ public class DataInitializer implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        User zeynep = ensureDemoUser("zeynep.kaya", false);
-        User emre = ensureDemoUser("emre.demir", false);
-        User mert = ensureDemoUser("mert.ozturk", false);
-        User selin = ensureDemoUser("selin.yilmaz", true);
+        User zeynep = ensureDemoUser("zeynep.kaya", "Zeynep Kaya", false);
+        User emre = ensureDemoUser("emre.demir", "Emre Demir", false);
+        User mert = ensureDemoUser("mert.ozturk", "Mert Öztürk", false);
+        User selin = ensureDemoUser("selin.yilmaz", "Selin Yılmaz", true);
 
         ensureDemoNote(
                 zeynep,
@@ -78,14 +78,49 @@ public class DataInitializer implements CommandLineRunner {
                 "Öğrenci belgesi, transkript ve aile gelir belgesi hazırlama adımları (gizli hesap notu - yalnızca onaylı takipçiler görür).",
                 "#burs #belgeler",
                 "burs_basvuru_evraklari.txt",
-                "FOLIO Belge Listesi - Burs Basvurusu\n\n1. E-Devlet Ogrenci Belgesi (PDF)\n2. Guncel Transkript\n3. Nufus Kayit Ornegi\n4. Aile Gelir Belgesi\n"
+                "FOLIO Belge Listesi - Burs Basvurusu\n\n1. E-Devlet Ogrenci Belgesi (PDF)\n2. Guncel Transkript\n3. Nufus Kayit Ornegi\n4. Aile Gelir Belgesi\n",
+                NoteVisibility.PUBLIC
         );
+
+        // Seed sample notes for local student user if they have no notes yet
+        userRepository.findByUsernameLower("pelin.ates").ifPresent(pelin -> {
+            if (noteRepository.findByOwnerIdAndArchivedFalseOrderByCreatedAtDesc(pelin.getId()).isEmpty()
+                    && noteRepository.findByOwnerIdAndArchivedTrueOrderByUpdatedAtDesc(pelin.getId()).isEmpty()) {
+                ensureDemoNote(
+                        pelin,
+                        "Algoritma Analizi Ders Notlarım",
+                        "Algoritmalar",
+                        "Big-O karmaşıklık analizi, dinamik programlama ve graf algoritmaları (BFS, DFS, Dijkstra) çalışma özetlerim.",
+                        "#algoritma #final #ders",
+                        "algoritma_analizi_ozet.txt",
+                        "FOLIO Kisisel Not - Algoritma Analizi\n\n1. Big-O Notasyonu: O(1), O(log n), O(n), O(n log n), O(n^2)\n2. Graf Algoritmalari: BFS, DFS, Dijkstra\n3. Dinamik Programlama ornekleri\n",
+                        NoteVisibility.PRIVATE
+                );
+                ensureDemoNote(
+                        pelin,
+                        "Yazılım Testi ve CI/CD Proje Planı",
+                        "Yazılım Mühendisliği",
+                        "Birim testleri, entegrasyon testleri, Selenium E2E ve AI Agent test aşamalarının pipeline akışı.",
+                        "#cicd #test #folio",
+                        "proje_plani.md",
+                        "# FOLIO CI/CD Proje Plani\n\n- Code Commit\n- Unit Test (JUnit 5)\n- Integration Test (MockMvc)\n- E2E Test (Selenium)\n- AI Agent Test\n- Deploy\n",
+                        NoteVisibility.PUBLIC
+                );
+            }
+        });
     }
 
-    private User ensureDemoUser(String username, boolean privateAccount) {
+    private User ensureDemoUser(String username, String fullName, boolean privateAccount) {
         String lower = username.toLowerCase(Locale.ROOT);
-        return userRepository.findByUsernameLower(lower).orElseGet(() -> {
+        return userRepository.findByUsernameLower(lower).map(existing -> {
+            if (existing.getFullName() == null || existing.getFullName().isBlank()) {
+                existing.setFullName(fullName);
+                return userRepository.save(existing);
+            }
+            return existing;
+        }).orElseGet(() -> {
             User user = new User(username, lower, passwordEncoder.encode("demo1234"));
+            user.setFullName(fullName);
             user.setPrivateAccount(privateAccount);
             return userRepository.save(user);
         });
@@ -99,6 +134,19 @@ public class DataInitializer implements CommandLineRunner {
             String tags,
             String fileName,
             String fileContent
+    ) {
+        ensureDemoNote(owner, title, category, content, tags, fileName, fileContent, NoteVisibility.PUBLIC);
+    }
+
+    private void ensureDemoNote(
+            User owner,
+            String title,
+            String category,
+            String content,
+            String tags,
+            String fileName,
+            String fileContent,
+            NoteVisibility visibility
     ) {
         Note existing = noteRepository.findByOwnerIdAndArchivedFalseOrderByCreatedAtDesc(owner.getId()).stream()
                 .filter(n -> title.equals(n.getTitle()))
@@ -122,7 +170,7 @@ public class DataInitializer implements CommandLineRunner {
         note.setCategory(category);
         note.setContent(content);
         note.setTags(tags);
-        note.setVisibility(NoteVisibility.PUBLIC);
+        note.setVisibility(visibility);
         note.setAttachmentName(attachment.originalName());
         note.setAttachmentStoredName(attachment.storedName());
         noteRepository.save(note);

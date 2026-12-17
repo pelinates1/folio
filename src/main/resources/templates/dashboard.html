@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title th:text="${sectionTitle} + ' - FOLİO'">FOLİO</title>
-    <link rel="stylesheet" th:href="@{/css/style.css(v=14)}">
+    <link rel="stylesheet" th:href="@{/css/style.css(v=20)}">
 </head>
 <body class="app-body">
 <!-- X-Style Top Header -->
@@ -29,7 +29,6 @@
 
     <!-- Section Header Strip for Drawer Views -->
     <div class="x-section-strip" th:unless="${activeTab == 'discover' or activeTab == 'following' or activeTab == 'people'}">
-        <a href="/dashboard?tab=discover" class="x-back-chip">&larr; Keşfet</a>
         <h1 th:text="${sectionTitle}">Bölüm</h1>
     </div>
 </header>
@@ -47,7 +46,7 @@
 
     <div class="x-drawer-identity">
         <strong>
-            <span th:text="${username}">kullanici</span>
+            <span th:text="${displayName}">Ad Soyad</span>
             <svg th:if="${isPrivateAccount}" class="lock-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-label="Gizli hesap"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
         </strong>
         <span th:text="'@' + ${username}">@kullanici</span>
@@ -62,6 +61,10 @@
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
             <span>Notlarım</span>
         </a>
+        <a href="/dashboard?tab=documents" class="x-drawer-item" th:classappend="${activeTab == 'documents'} ? ' active'">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <span>Belgelerim</span>
+        </a>
         <a href="/dashboard?tab=private" class="x-drawer-item" th:classappend="${activeTab == 'private'} ? ' active'">
             <span class="nav-dot dot-red"></span>
             <span>Kişisel</span>
@@ -73,6 +76,10 @@
         <a href="/dashboard?tab=public" class="x-drawer-item" th:classappend="${activeTab == 'public'} ? ' active'">
             <span class="nav-dot dot-green"></span>
             <span>Herkese Açık</span>
+        </a>
+        <a href="/dashboard?tab=liked" class="x-drawer-item" th:classappend="${activeTab == 'liked'} ? ' active'">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            <span>Beğendiklerim</span>
         </a>
         <a href="/dashboard?tab=saved" class="x-drawer-item" th:classappend="${activeTab == 'saved'} ? ' active'">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
@@ -210,10 +217,10 @@
                     <img th:if="${person.avatarFilename != null and !person.avatarFilename.isBlank()}"
                          th:src="@{'/profile/avatar/' + ${person.username}}" alt="Profil fotoğrafı" class="avatar-img person-avatar-ring">
                     <span th:unless="${person.avatarFilename != null and !person.avatarFilename.isBlank()}"
-                          class="avatar-circle person-avatar-ring" th:text="${#strings.toUpperCase(#strings.substring(person.username, 0, 1))}">Z</span>
+                          class="avatar-circle person-avatar-ring" th:text="${person.displayInitial}">Z</span>
                     <div class="post-author-meta">
                         <strong class="person-name-row">
-                            <span th:text="${person.username}">zeynep</span>
+                            <span th:text="${person.displayName}">Zeynep Kaya</span>
                             <svg th:if="${person.privateAccount}" class="lock-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" title="Gizli hesap" aria-label="Gizli hesap"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                         </strong>
                         <small th:text="'@' + ${person.username}">@zeynep</small>
@@ -279,9 +286,9 @@
         <div class="request-list" th:if="${!pendingRequests.isEmpty()}">
             <article class="panel-card request-row person-card" th:each="req : ${pendingRequests}">
                 <a th:href="@{'/users/' + ${req.follower.username}}" class="person-link">
-                    <span class="avatar-circle person-avatar-ring" th:text="${#strings.toUpperCase(#strings.substring(req.follower.username, 0, 1))}">U</span>
+                    <span class="avatar-circle person-avatar-ring" th:text="${req.follower.displayInitial}">U</span>
                     <div>
-                        <strong th:text="${req.follower.username}">kullanici</strong>
+                        <strong th:text="${req.follower.displayName}">Ad Soyad</strong>
                         <small class="muted-sm" th:text="'@' + ${req.follower.username} + ' seni takip etmek istiyor'">istek</small>
                     </div>
                 </a>
@@ -310,10 +317,10 @@
                     <img th:if="${note.owner.avatarFilename != null and !note.owner.avatarFilename.isBlank()}"
                          th:src="@{'/profile/avatar/' + ${note.owner.username}}" alt="Profil fotoğrafı" class="avatar-img">
                     <span th:unless="${note.owner.avatarFilename != null and !note.owner.avatarFilename.isBlank()}"
-                          class="avatar-circle avatar-xs" th:text="${#strings.toUpperCase(#strings.substring(note.owner.username, 0, 1))}">U</span>
+                          class="avatar-circle avatar-xs" th:text="${note.owner.displayInitial}">U</span>
                     <div class="post-author-meta">
                         <strong class="person-name-row">
-                            <span th:text="${note.owner.username}">yazar</span>
+                            <span th:text="${note.owner.displayName}">Ad Soyad</span>
                             <svg th:if="${note.owner.privateAccount}" class="lock-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-label="Gizli hesap"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                         </strong>
                         <small th:text="'@' + ${note.owner.username} + (${noteDateByNoteId[note.id] != ''} ? ' · ' + ${noteDateByNoteId[note.id]} : '')">@yazar</small>
@@ -335,12 +342,11 @@
             <div class="note-post-tags" th:if="${note.tags != null and !note.tags.isBlank()}" th:text="${note.tags}">#etiket</div>
 
             <div class="note-post-attachment" th:if="${note.attachmentName != null}">
-                <a th:href="@{'/notes/' + ${note.id} + '/attachment'}" class="doc-card"
-                   th:classappend="${fileExtByNoteId[note.id] == 'PDF'} ? ' doc-pdf' : (${fileExtByNoteId[note.id] == 'MD'} ? ' doc-md' : ' doc-txt')">
+                <div class="doc-card doc-card-static"
+                     th:classappend="${fileExtByNoteId[note.id] == 'PDF'} ? ' doc-pdf' : (${fileExtByNoteId[note.id] == 'MD'} ? ' doc-md' : ' doc-txt')">
                     <span class="doc-ext-badge" th:text="${fileExtByNoteId[note.id]}">TXT</span>
                     <span class="doc-file-name" th:text="${note.attachmentName}">belge.txt</span>
-                    <span class="doc-download-cta">İndir &darr;</span>
-                </a>
+                </div>
             </div>
 
             <div class="note-footer-bar">
@@ -362,17 +368,24 @@
                             <span th:text="${savedNoteIds != null and savedNoteIds.contains(note.id)} ? 'Kaydedildi' : 'Kaydet'">Kaydet</span>
                         </button>
                     </form>
+
+                    <a th:if="${note.attachmentName != null}" th:href="@{'/notes/' + ${note.id} + '/attachment'}" class="social-action-btn social-download-btn">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        <span>İndir</span>
+                    </a>
                 </div>
 
                 <div class="note-owner-actions" th:if="${note.owner.id == currentUserId}">
+                    <button type="button" class="post-action-btn post-action-edit js-edit-note-btn"
+                            th:attr="data-id=${note.id},data-title=${note.title},data-category=${note.category},data-content=${note.content},data-tags=${note.tags},data-visibility=${note.visibility.name()},data-group-id=${note.group != null ? note.group.id : ''}">
+                        Düzenle
+                    </button>
                     <form th:action="@{'/notes/' + ${note.id} + '/archive'}" method="post">
                         <input type="hidden" name="returnTab" th:value="${activeTab}">
                         <button type="submit" class="post-action-btn" th:text="${note.archived} ? 'Arşivden Çıkar' : 'Arşivle'">Arşivle</button>
                     </form>
-                    <form th:action="@{'/notes/' + ${note.id} + '/delete'}" method="post">
-                        <input type="hidden" name="returnTab" th:value="${activeTab}">
-                        <button type="submit" class="post-action-btn post-action-danger">Kalıcı Sil</button>
-                    </form>
+                    <button type="button" class="post-action-btn post-action-danger js-delete-note-btn"
+                            th:attr="data-id=${note.id},data-title=${note.title}">Sil</button>
                 </div>
             </div>
         </article>
@@ -380,10 +393,14 @@
         <section class="empty-workspace" th:if="${notes.isEmpty()}">
             <h2 th:if="${activeTab == 'following'}">Henüz takip ettiğin bir kullanıcı yok</h2>
             <h2 th:if="${activeTab == 'saved'}">Henüz kaydettiğin bir not yok</h2>
-            <h2 th:unless="${activeTab == 'following' or activeTab == 'saved'}">Bu görünümde henüz not yok</h2>
+            <h2 th:if="${activeTab == 'liked'}">Henüz beğendiğin bir not yok</h2>
+            <h2 th:if="${activeTab == 'documents'}">Henüz yüklediğin bir belge yok</h2>
+            <h2 th:unless="${activeTab == 'following' or activeTab == 'saved' or activeTab == 'liked' or activeTab == 'documents'}">Bu görünümde henüz not yok</h2>
             <p th:if="${activeTab == 'following'}">Takip Edebileceğin Kişiler sekmesinden kullanıcıları takip ederek paylaştıkları notları burada görebilirsin.</p>
             <p th:if="${activeTab == 'saved'}">Keşfet veya Takip Edilenler akışında beğendiğin notları Kaydet butonuna basarak buraya ekleyebilirsin.</p>
-            <p th:unless="${activeTab == 'following' or activeTab == 'saved'}">Notlarım bölümünden yeni not veya belge ekleyebilirsin.</p>
+            <p th:if="${activeTab == 'liked'}">Beğendiğin notlar burada listelenir.</p>
+            <p th:if="${activeTab == 'documents'}">Notlarım bölümünden dosya ekiyle not eklediğinde belgelerin burada toplanır.</p>
+            <p th:unless="${activeTab == 'following' or activeTab == 'saved' or activeTab == 'liked' or activeTab == 'documents'}">Notlarım bölümünden yeni not veya belge ekleyebilirsin.</p>
         </section>
     </section>
 </main>
@@ -401,7 +418,7 @@
         <button type="button" id="close-compose-btn" class="x-drawer-close" aria-label="Kapat">&times;</button>
     </div>
 
-    <form th:action="@{/notes}" method="post" enctype="multipart/form-data" class="compose-form">
+    <form th:action="@{/notes}" method="post" enctype="multipart/form-data" class="compose-form js-create-note-form">
         <input type="hidden" name="returnTab" th:value="${activeTab}">
 
         <div class="form-group">
@@ -412,14 +429,15 @@
         <div class="compose-row">
             <div class="form-group">
                 <label for="noteCategory">Kategori / Ders</label>
-                <input id="noteCategory" name="category" type="text" class="form-control" placeholder="Örn: Matematik, Genel" maxlength="60">
+                <input id="noteCategory" name="category" type="text" class="form-control" placeholder="Örn: Matematik, Genel" maxlength="60" required>
             </div>
             <div class="form-group">
                 <label for="noteVisibility">Görünürlük</label>
-                <select id="noteVisibility" name="visibility" class="form-control">
+                <select id="noteVisibility" name="visibility" class="form-control" required>
+                    <option value="" selected disabled>Seçiniz...</option>
                     <option value="PRIVATE">Kişisel</option>
                     <option value="GROUP">Grup İçi</option>
-                    <option value="PUBLIC" selected>Herkese Açık</option>
+                    <option value="PUBLIC">Herkese Açık</option>
                 </select>
             </div>
         </div>
@@ -434,17 +452,17 @@
 
         <div class="form-group">
             <label for="noteContent">İçerik</label>
-            <textarea id="noteContent" name="content" rows="4" class="form-control" required></textarea>
+            <textarea id="noteContent" name="content" rows="4" class="form-control compose-textarea" required></textarea>
         </div>
 
         <div class="compose-row">
             <div class="form-group">
                 <label for="noteTags">Etiketler</label>
-                <input id="noteTags" name="tags" type="text" class="form-control" placeholder="#ders #ozet">
+                <input id="noteTags" name="tags" type="text" class="form-control" placeholder="#ders #ozet" required>
             </div>
             <div class="form-group">
-                <label for="noteAttachment">Belge Eki (Opsiyonel)</label>
-                <input id="noteAttachment" name="attachment" type="file" accept=".pdf,.docx,.txt,.md,.png,.jpg,.jpeg" class="file-input">
+                <label for="noteAttachment">Belge Eki</label>
+                <input id="noteAttachment" name="attachment" type="file" accept=".pdf,.docx,.txt,.md,.png,.jpg,.jpeg" class="file-input" required>
             </div>
         </div>
 
@@ -452,6 +470,92 @@
     </form>
 </section>
 
-<script th:src="@{/js/app-ui.js(v=6)}" defer></script>
+<!-- Edit Note Modal -->
+<div id="edit-backdrop" class="x-drawer-backdrop"></div>
+<section id="edit-modal" class="compose-modal" aria-hidden="true" role="dialog" aria-labelledby="edit-title">
+    <div class="compose-head">
+        <h2 id="edit-title">Notu Düzenle</h2>
+        <button type="button" id="close-edit-btn" class="x-drawer-close" aria-label="Kapat">&times;</button>
+    </div>
+
+    <form id="edit-note-form" method="post" enctype="multipart/form-data" class="compose-form">
+        <div id="edit-no-change-alert" class="alert alert-error" hidden>Herhangi bir değişiklik yapmadınız.</div>
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+        <input type="hidden" name="returnTab" th:value="${activeTab}">
+
+        <div class="form-group">
+            <label for="editNoteTitle">Başlık</label>
+            <input id="editNoteTitle" name="title" type="text" class="form-control" maxlength="150" required>
+        </div>
+
+        <div class="compose-row">
+            <div class="form-group">
+                <label for="editNoteCategory">Kategori / Ders</label>
+                <input id="editNoteCategory" name="category" type="text" class="form-control" maxlength="60" required>
+            </div>
+            <div class="form-group">
+                <label for="editNoteVisibility">Görünürlük</label>
+                <select id="editNoteVisibility" name="visibility" class="form-control" required>
+                    <option value="PRIVATE">Kişisel</option>
+                    <option value="GROUP">Grup İçi</option>
+                    <option value="PUBLIC">Herkese Açık</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group" id="editNoteGroupWrap" hidden>
+            <label for="editNoteGroupId">Çalışma Grubu</label>
+            <select id="editNoteGroupId" name="groupId" class="form-control">
+                <option value="">Grup seçin...</option>
+                <option th:each="grp : ${userGroups}" th:value="${grp.id}" th:text="${grp.name}">Grup</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="editNoteContent">İçerik</label>
+            <textarea id="editNoteContent" name="content" rows="4" class="form-control compose-textarea" required></textarea>
+        </div>
+
+        <div class="compose-row">
+            <div class="form-group">
+                <label for="editNoteTags">Etiketler</label>
+                <input id="editNoteTags" name="tags" type="text" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label for="editNoteAttachment">Belgeyi Değiştir (İsteğe bağlı)</label>
+                <input id="editNoteAttachment" name="attachment" type="file" accept=".pdf,.docx,.txt,.md,.png,.jpg,.jpeg" class="file-input">
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-pill btn-full">Değişiklikleri Kaydet</button>
+    </form>
+</section>
+
+<!-- Delete Confirmation Modal (Option 1: Top Red Accent, No Trash Icon) -->
+<div id="delete-backdrop" class="x-drawer-backdrop"></div>
+<section id="delete-modal" class="confirm-modal" aria-hidden="true" role="dialog" aria-labelledby="delete-modal-title">
+    <h2 id="delete-modal-title">Not silinsin mi?</h2>
+
+    <form id="delete-note-form" method="post" class="confirm-modal-actions">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+        <input type="hidden" name="returnTab" th:value="${activeTab}">
+        <button type="button" id="cancel-delete-btn" class="dialog-btn dialog-btn-cancel">İptal</button>
+        <button type="submit" class="dialog-btn dialog-btn-danger">Sil</button>
+    </form>
+</section>
+
+<!-- Animated Purple Feedback Overlay (Uploaded / Updated / Deleted) -->
+<div id="upload-status-overlay" class="upload-overlay" th:attr="data-action-feedback=${actionFeedback != null ? actionFeedback : ''}" aria-live="polite" hidden>
+    <div class="upload-floating-content">
+        <svg class="upload-svg" width="88" height="88" viewBox="0 0 80 80" aria-hidden="true">
+            <circle class="upload-track" cx="40" cy="40" r="32"/>
+            <circle class="upload-spinner" cx="40" cy="40" r="32"/>
+            <path class="upload-check" d="M24 41.5 L35 52 L56 29"/>
+        </svg>
+        <span id="upload-status-label" class="upload-status-label">Yükleniyor...</span>
+    </div>
+</div>
+
+<script th:src="@{/js/app-ui.js(v=12)}" defer></script>
 </body>
 </html>

@@ -35,7 +35,7 @@ public class DashboardController {
 
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd.MM.yyyy");
     private static final Set<String> VALID_TABS = Set.of(
-            "discover", "following", "people", "all", "private", "group", "public", "groups", "archive", "requests", "saved"
+            "discover", "following", "people", "all", "private", "group", "public", "documents", "liked", "groups", "archive", "requests", "saved"
     );
     private static final Set<String> VALID_SORTS = Set.of("newest", "oldest", "likes", "saves");
 
@@ -83,7 +83,8 @@ public class DashboardController {
 
         model.addAttribute("currentUserId", currentUser.getId());
         model.addAttribute("username", currentUser.getUsername());
-        model.addAttribute("userInitial", currentUser.getUsername().substring(0, 1).toUpperCase(Locale.ROOT));
+        model.addAttribute("displayName", currentUser.getDisplayName());
+        model.addAttribute("userInitial", currentUser.getDisplayInitial());
         model.addAttribute("isPrivateAccount", currentUser.isPrivateAccount());
         model.addAttribute("activeTab", activeTab);
         model.addAttribute("query", trimmedQuery);
@@ -119,7 +120,9 @@ public class DashboardController {
             List<User> suggestedPeople = userRepository.findAll().stream()
                     .filter(u -> !Objects.equals(u.getId(), currentUser.getId()))
                     .filter(u -> !followMap.containsKey(u.getId()))
-                    .filter(u -> normalizedQ.isEmpty() || u.getUsernameLower().contains(normalizedQ))
+                    .filter(u -> normalizedQ.isEmpty()
+                            || u.getUsernameLower().contains(normalizedQ)
+                            || (u.getFullName() != null && u.getFullName().toLowerCase(Locale.ROOT).contains(normalizedQ)))
                     .toList();
             Map<Long, Integer> publicNoteCounts = new HashMap<>();
             Map<Long, Long> followerCounts = new HashMap<>();
@@ -195,8 +198,9 @@ public class DashboardController {
             case "discover" -> noteService.getDiscoverNotes(user, query);
             case "following" -> noteService.getFollowingNotes(user, query);
             case "saved" -> noteInteractionService.getSavedNotes(user, query);
+            case "liked" -> noteInteractionService.getLikedNotes(user, query);
             case "group" -> noteService.getGroupFeedNotes(user, query);
-            case "all", "private", "public", "archive" -> noteService.getMyNotes(user, tab, query);
+            case "all", "private", "public", "documents", "archive" -> noteService.getMyNotes(user, tab, query);
             default -> List.of();
         };
     }
@@ -226,6 +230,8 @@ public class DashboardController {
             case "following" -> "Takip Edilenler";
             case "people" -> "Takip Edebileceğin Kişiler";
             case "saved" -> "Kaydedilenler";
+            case "liked" -> "Beğendiklerim";
+            case "documents" -> "Belgelerim";
             case "all" -> "Notlarım";
             case "private" -> "Kişisel Notlarım";
             case "group" -> "Grup İçi Paylaşımlar";
@@ -241,7 +247,7 @@ public class DashboardController {
         if ("people".equals(tab)) {
             return "@kullanıcıadı ile kişi ara...";
         }
-        if ("discover".equals(tab) || "following".equals(tab) || "saved".equals(tab)) {
+        if ("discover".equals(tab) || "following".equals(tab) || "saved".equals(tab) || "liked".equals(tab)) {
             return "@kullanıcıadı, başlık, kategori veya etiket ile ara...";
         }
         return "Başlık, kategori veya etiket ara...";

@@ -113,4 +113,34 @@ class AuthServiceTest {
         assertEquals("Mevcut şifre hatalı.", ex.getMessage());
         verify(userRepository, never()).save(any());
     }
+
+    @Test
+    void updateProfileInfoUpdatesFullNameAndUniqueUsername() {
+        User existing = new User("pelin.ates", "pelin.ates", "$2a$10$hash");
+        when(userRepository.findByUsernameLower("pelin.ates")).thenReturn(Optional.of(existing));
+        when(userRepository.existsByUsernameLower("pelin.yeni")).thenReturn(false);
+        when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        User updated = authService.updateProfileInfo("pelin.ates", "Pelin Ateş", "pelin.yeni");
+
+        assertEquals("Pelin Ateş", updated.getFullName());
+        assertEquals("Pelin Ateş", updated.getDisplayName());
+        assertEquals("pelin.yeni", updated.getUsername());
+        assertEquals("pelin.yeni", updated.getUsernameLower());
+    }
+
+    @Test
+    void updateProfileInfoRejectsDuplicateUsername() {
+        User existing = new User("pelin.ates", "pelin.ates", "$2a$10$hash");
+        when(userRepository.findByUsernameLower("pelin.ates")).thenReturn(Optional.of(existing));
+        when(userRepository.existsByUsernameLower("zeynep.kaya")).thenReturn(true);
+
+        IllegalArgumentException ex = assertThrows(
+                IllegalArgumentException.class,
+                () -> authService.updateProfileInfo("pelin.ates", "Pelin Ateş", "zeynep.kaya")
+        );
+
+        assertEquals("Bu kullanıcı adı başka bir kullanıcı tarafından kullanılıyor.", ex.getMessage());
+        verify(userRepository, never()).save(any());
+    }
 }
