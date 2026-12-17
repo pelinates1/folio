@@ -1,0 +1,116 @@
+package com.folio.controller;
+
+import com.folio.repository.UserRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.mock.web.MockHttpSession;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+
+import static org.hamcrest.Matchers.containsString;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+class AuthIntegrationTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @BeforeEach
+    void setUp() {
+        userRepository.deleteAll();
+    }
+
+    @Test
+    void unauthenticatedUserIsRedirectedFromDashboardToLogin() throws Exception {
+        mockMvc.perform(get("/dashboard"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrlPattern("**/login"));
+    }
+
+    @Test
+    void userCanRegisterLoginAccessDashboardAndLogout() throws Exception {
+        mockMvc.perform(post("/register")
+                        .with(csrf())
+                        .param("username", "pelin")
+                        .param("password", "parola123"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login?registered=true"));
+
+        assertEquals(1, userRepository.count());
+
+        MvcResult loginResult = mockMvc.perform(post("/login")
+                        .with(csrf())
+                        .param("username", "pelin")
+                        .param("password", "parola123"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/dashboard"))
+                .andReturn();
+
+        MockHttpSession session = (MockHttpSession) loginResult.getRequest().getSession(false);
+
+        mockMvc.perform(get("/dashboard").session(session))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Hoş geldin, pelin!")));
+
+        mockMvc.perform(post("/logout").with(csrf()).session(session))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login?logout=true"));
+
+        mockMvc.perform(get("/dashboard").session(session))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrlPattern("**/login"));
+    }
+
+    @Test
+    void duplicateRegistrationShowsErrorMessage() throws Exception {
+        mockMvc.perform(post("/register")
+                        .with(csrf())
+                        .param("username", "pelin")
+                        .param("password", "parola123"))
+                .andExpect(status().is3xxRedirection());
+
+        mockMvc.perform(post("/register")
+                        .with(csrf())
+                        .param("username", "PELIN")
+                        .param("password", "baska123"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Bu kullanıcı adı zaten kullanılıyor.")));
+
+        assertEquals(1, userRepository.count());
+    }
+
+    @Test
+    void wrongPasswordRedirectsToLoginError() throws Exception {
+        mockMvc.perform(post("/register")
+                        .with(csrf())
+                        .param("username", "pelin")
+                        .param("password", "parola123"))
+                .andExpect(status().is3xxRedirection());
+
+        mockMvc.perform(post("/login")
+                        .with(csrf())
+                        .param("username", "pelin")
+                        .param("password", "yanlis"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login?error=true"));
+
+        mockMvc.perform(get("/login?error=true"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Kullanıcı adı veya şifre hatalı.")));
+    }
+}

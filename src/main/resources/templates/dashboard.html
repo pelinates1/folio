@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panelim - FOLİO</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="navbar">
+    <div class="container nav-inner">
+        <a href="/dashboard" class="brand">FOLİO</a>
+        <nav class="nav-links">
+            <span class="badge" th:text="'@' + ${username}">@kullanici</span>
+            <form th:action="@{/logout}" method="post" class="inline-form">
+                <button type="submit" class="btn btn-outline btn-sm">Çıkış Yap</button>
+            </form>
+        </nav>
+    </div>
+</header>
+
+<main class="container dashboard-main">
+    <section class="welcome-box">
+        <h1 th:text="'Hoş geldin, ' + ${username} + '!'">Hoş geldin!</h1>
+        <p>FOLİO hesabına giriş yaptın. Bir sonraki adımda buraya not ekleme, belge yükleme ve grup paylaşımı alanları eklenecek.</p>
+    </section>
+
+    <section class="cards">
+        <article class="card">
+            <h3>Kişisel Notlarım</h3>
+            <p>Sadece sana özel ders notları ve belgeler burada listelenecek.</p>
+        </article>
+        <article class="card">
+            <h3>Çalışma Gruplarım</h3>
+            <p>Arkadaşlarınla kurduğun gruplar ve grup içi not paylaşımları burada yer alacak.</p>
+        </article>
+        <article class="card">
+            <h3>Herkese Açık Arşiv</h3>
+            <p>Herkesle paylaştığın notlar, arama/filtreleme ve arşivleme araçları burada olacak.</p>
+        </article>
+    </section>
+</main>
+</body>
+</html>

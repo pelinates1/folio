@@ -24,7 +24,7 @@ flowchart TD
 FOLİO üzerinde her not/belge üç erişim seviyesinden birine sahiptir:
 - `PRIVATE` (Kişisel): Yalnızca not sahibi görüntüleyebilir ve düzenleyebilir.
 - `GROUP` (Grup İçi): Not sahibi ve ilgili grubun üyeleri erişebilir.
-- `PUBLIC` (Herkese Açık): Herkes (oturum açmamış ziyaretçiler dahil) okuyabilir; yalnızca sahibi düzenleyebilir/arşivleyebilir.
+- `PUBLIC` (Herkese Açık): Sisteme giriş yapan tüm FOLİO kullanıcıları okuyabilir; yalnızca sahibi düzenleyebilir/arşivleyebilir/silebilir.
 
 ```mermaid
 flowchart TD
@@ -52,7 +52,6 @@ erDiagram
     USER {
         Long id PK
         String username UK
-        String email UK
         String passwordHash
         LocalDateTime createdAt
     }
@@ -75,6 +74,7 @@ erDiagram
     NOTE {
         Long id PK
         String title
+        String category
         Text content
         String visibility
         Boolean archived

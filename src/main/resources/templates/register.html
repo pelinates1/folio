@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kayıt Ol - FOLİO</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="auth-wrapper">
+    <section class="auth-card">
+        <div class="auth-header">
+            <a href="/" class="auth-logo">FOLİO</a>
+            <h1>Kayıt Ol</h1>
+        </div>
+
+        <div class="alert alert-error" th:if="${errorMessage}" th:text="${errorMessage}">
+            Hata mesajı
+        </div>
+
+        <form th:action="@{/register}" method="post">
+            <div class="form-group">
+                <label for="username">Kullanıcı Adı</label>
+                <input id="username" name="username" type="text" class="form-control"
+                       th:value="${enteredUsername}"
+                       placeholder="Örn: pelin" autocomplete="username" minlength="3" maxlength="40" required autofocus>
+                <span class="form-hint">En az 3 karakter (harf, rakam, ., _, -)</span>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Şifre</label>
+                <input id="password" name="password" type="password" class="form-control"
+                       placeholder="En az 4 karakter" autocomplete="new-password" minlength="4" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full">Kayıt Ol</button>
+        </form>
+
+        <div class="auth-divider"><span>ya da</span></div>
+
+        <a href="/login" class="btn btn-outline btn-full">Giriş Yap</a>
+
+        <div class="auth-back">
+            <a href="/">Ana sayfaya dön</a>
+        </div>
+    </section>
+</main>
+</body>
+</html>

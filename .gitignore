@@ -54,6 +54,7 @@ uploads/
 *.db
 *.sqlite
 
-# OS
+# OS & local launcher
 .DS_Store
 Thumbs.db
+baslat.bat

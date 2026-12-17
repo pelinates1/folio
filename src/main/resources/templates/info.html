@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle} + ' - FOLİO'">Bilgi - FOLİO</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="wa-navbar">
+    <div class="wa-container wa-nav-inner">
+        <a href="/" class="brand">
+            <span class="brand-dot">F</span>
+            <span>FOLİO</span>
+        </a>
+        <div class="wa-nav-actions" th:if="${!authenticated}">
+            <a href="/register" class="nav-text-link">Kayıt Ol</a>
+            <a href="/login" class="btn btn-primary btn-pill">Giriş Yap</a>
+        </div>
+        <div class="wa-nav-actions" th:if="${authenticated}">
+            <span class="badge" th:text="'@' + ${username}">@kullanici</span>
+            <a href="/dashboard" class="btn btn-primary btn-pill btn-sm">Panelim</a>
+        </div>
+    </div>
+</header>
+
+<main class="wa-container info-main">
+    <section class="info-card">
+        <h1 th:text="${pageTitle}">Bilgi</h1>
+        <p th:text="${pageDescription}">Açıklama</p>
+        <a href="/" class="btn btn-primary btn-pill btn-sm">Ana Sayfaya Dön</a>
+    </section>
+</main>
+</body>
+</html>

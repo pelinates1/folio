@@ -1,9 +1,7 @@
-# AI Prompt Arşivi
+# Prompt Kayıtları
 
-Bu klasörde, **FOLİO** projesinin tasarımından test otomasyonuna kadar her aşamada yapay zekâya verilen yapılandırılmış promptlar adım adım arşivlenmektedir.
+FOLİO projesini geliştirirken adım adım kullandığım prompt notları:
 
-| Aşama | Dosya | Amaç |
-|---|---|---|
-| 1 | [01-project-setup-and-architecture.md](01-project-setup-and-architecture.md) | Proje kapsamı, mimari iskelet, akış şemaları ve gereksinimlerin oluşturulması |
-
-> Proje ilerledikçe (Spring Boot çekirdeği, Unit/Integration/E2E testleri, AI Test Agent ve CI/CD aşamaları) yeni prompt dosyaları eklenerek GitHub'a düzenli olarak gönderilecektir.
+- [01 - Proje Fikri ve Mimari Plan](01-project-setup-and-architecture.md)
+- [02 - Spring Boot Temel İskelet](02-spring-boot-skeleton.md)
+- [03 - Mor Temalı Web Ana Sayfası, Giriş ve Kayıt Ekranı](03-login-and-registration.md)

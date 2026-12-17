@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FOLİO - Not ve Belge Arşiv ve Paylaşım Uygulaması</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="wa-navbar">
+    <div class="wa-container wa-nav-inner">
+        <a href="/" class="brand">
+            <span class="brand-dot">F</span>
+            <span>FOLİO</span>
+        </a>
+
+        <div class="wa-nav-actions" th:if="${!authenticated}">
+            <a href="/register" class="nav-text-link">Kayıt Ol</a>
+            <a href="/login" class="btn btn-primary btn-pill">Giriş Yap</a>
+        </div>
+        <div class="wa-nav-actions" th:if="${authenticated}">
+            <span class="badge" th:text="'@' + ${username}">@kullanici</span>
+            <a href="/dashboard" class="btn btn-primary btn-pill btn-sm">Panelim</a>
+            <form th:action="@{/logout}" method="post" class="inline-form">
+                <button type="submit" class="btn btn-outline btn-pill btn-sm">Çıkış Yap</button>
+            </form>
+        </div>
+    </div>
+</header>
+
+<main>
+    <!-- Hero Showcase Banner (Full-width responsive, aligned workspace cards + interactive ripple canvas) -->
+    <section class="wa-hero-section">
+        <div class="wa-container">
+            <div class="wa-hero-banner">
+                <canvas id="hero-ripple-canvas" class="hero-fx-canvas" aria-hidden="true"></canvas>
+                <div class="wa-hero-copy">
+                    <h1>Tüm notların tek bir düzenli alanda.</h1>
+                    <p>
+                        Kişisel arşivini oluştur, çalışma gruplarınla ortak belgeler üzerinde çalış ve her yerden kolayca eriş.
+                    </p>
+                </div>
+
+                <div class="wa-hero-visual" aria-hidden="true">
+                    <div class="hero-glass-panel">
+                        <div class="hero-panel-bar">
+                            <span class="dot"></span>
+                            <span class="dot"></span>
+                            <span class="dot"></span>
+                            <span class="panel-title">FOLİO Çalışma Alanı</span>
+                        </div>
+                        <div class="hero-tiles">
+                            <div class="hero-tile">
+                                <span class="tile-pill vis-private">Kişisel</span>
+                                <strong>Özel Notlar ve Belgeler</strong>
+                                <p>Yalnızca sana ait düzenli arşiv alanı</p>
+                            </div>
+                            <div class="hero-tile">
+                                <span class="tile-pill vis-group">Grup İçi</span>
+                                <strong>Ortak Çalışma Alanı</strong>
+                                <p>Ekip ve gruplarla anlık belge paylaşımı</p>
+                            </div>
+                            <div class="hero-tile">
+                                <span class="tile-pill vis-public">Herkese Açık</span>
+                                <strong>Paylaşılan Kaynaklar</strong>
+                                <p>Tüm üyelere açık bilgi arşivi</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Feature 1: Security Section with Cloud Illustration -->
+    <section id="guvenlik" class="wa-section">
+        <div class="wa-container wa-feature-grid">
+            <div class="wa-feature-visual">
+                <div class="cloud-showcase">
+                    <div class="cloud-float" aria-hidden="true">
+                        <svg width="190" height="132" viewBox="0 0 136 96" fill="none">
+                            <path d="M36 78H102C115.255 78 126 67.255 126 54C126 41.58 116.57 31.36 104.48 30.12C100.32 16.17 87.38 6 72 6C53.22 6 38 21.22 38 40C38 40.69 38.02 41.38 38.06 42.06C25.67 43.03 16 53.38 16 66C16 72.63 21.37 78 28 78H36Z" fill="#7c3aed" fill-opacity="0.16" stroke="#7c3aed" stroke-width="2.5"/>
+                            <rect x="53" y="42" width="30" height="24" rx="6" fill="#7c3aed"/>
+                            <path d="M60 42V35C60 30.58 63.58 27 68 27C72.42 27 76 30.58 76 35V42" stroke="#5b21b6" stroke-width="3" stroke-linecap="round"/>
+                            <circle cx="68" cy="54" r="3" fill="#ffffff"/>
+                        </svg>
+                    </div>
+                    <div class="cloud-badges">
+                        <span class="cloud-pill cloud-pill-purple">Şifreli Bulut</span>
+                        <span class="cloud-pill cloud-pill-green">Tam Kontrol</span>
+                    </div>
+                </div>
+            </div>
+            <div class="wa-feature-text">
+                <h2>Dosyalarını <span class="accent-primary">güvenle</span> koru</h2>
+                <p>
+                    Hesap güvenliğin ve erişim izinleri sayesinde yüklediğin tüm notlar yalnızca senin belirlediğin kişilerle paylaşılır.
+                </p>
+                <a href="/register" class="feature-link">Ücretsiz hesap oluştur &rarr;</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Feature 2: Management Section with Fan-Out Cards -->
+    <section id="arsiv" class="wa-section wa-section-divider">
+        <div class="wa-container wa-feature-grid">
+            <div class="wa-feature-text">
+                <h2>Aradığın belgeye kolayca ulaş, dilediğin gibi yönet</h2>
+                <p>
+                    Ders, başlık veya etiketle aradığın nota saniyeler içinde ulaş. İşi tamamlananları arşive kaldırıp sonradan geri al ya da tek tıkla kalıcı olarak sil.
+                </p>
+                <a href="/login" class="feature-link">Hemen yönetmeye başla &rarr;</a>
+            </div>
+            <div class="wa-feature-visual">
+                <div class="fan-showcase" id="fan-carousel">
+                    <div class="fan-stage">
+                        <div class="fan-deck">
+                            <div class="fan-card fan-theme-purple" data-fan-index="0">
+                                <span class="fan-badge fan-badge-purple">Anında Bul</span>
+                                <strong>Hızlı Arama &amp; Filtre</strong>
+                                <p>Başlık, kategori veya etiketle aradığın belge tek adımda karşında.</p>
+                            </div>
+                            <div class="fan-card fan-theme-yellow" data-fan-index="1">
+                                <span class="fan-badge fan-badge-yellow">Arşivle</span>
+                                <strong>Düzenli Arşiv &amp; Geri Al</strong>
+                                <p>İşi biten notları silmeden arşive kaldır, istediğinde tek tıkla geri getir.</p>
+                            </div>
+                            <div class="fan-card fan-theme-red" data-fan-index="2">
+                                <span class="fan-badge fan-badge-red">Sil</span>
+                                <strong>Tek Adımda Temizlik</strong>
+                                <p>Artık gerekmeyen not ve belgeleri kalıcı olarak sil, alanını sade tut.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="fan-dots" role="tablist" aria-label="Kart göstergesi">
+                        <button type="button" class="fan-dot active" data-fan-dot="0" aria-label="1. kart"></button>
+                        <button type="button" class="fan-dot" data-fan-dot="1" aria-label="2. kart"></button>
+                        <button type="button" class="fan-dot" data-fan-dot="2" aria-label="3. kart"></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer class="wa-footer">
+    <div class="wa-container">
+        <div class="wa-footer-top">
+            <a href="/" class="footer-brand">
+                <span class="brand-dot">F</span>
+                <span>FOLİO</span>
+            </a>
+
+            <a href="/yardim" class="footer-help-only">Yardıma mı ihtiyacınız var?</a>
+        </div>
+
+        <div class="wa-footer-bottom">
+            <span>2026 &copy; FOLİO</span>
+            <div class="footer-legal-links">
+                <a href="/kosullar">Koşullar ve Gizlilik İlkesi</a>
+            </div>
+        </div>
+    </div>
+</footer>
+<script th:src="@{/js/hero-ripple.js}" defer></script>
+</body>
+</html>
