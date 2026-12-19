@@ -86,7 +86,7 @@ public class NoteService {
         note.setTitle(cleanTitle);
         note.setCategory(cleanCategory);
         note.setContent(cleanContent);
-        note.setTags(tags == null ? "" : tags.trim());
+        note.setTags(normalizeTags(tags));
         note.setVisibility(resolvedVisibility);
         note.setOwner(owner);
         note.setGroup(targetGroup);
@@ -127,7 +127,7 @@ public class NoteService {
             throw new IllegalArgumentException("Not içeriği boş olamaz.");
         }
         String cleanCategory = (category == null || category.isBlank()) ? "Genel" : category.trim();
-        String cleanTags = tags == null ? "" : tags.trim();
+        String cleanTags = normalizeTags(tags);
         NoteVisibility resolvedVisibility = visibility == null ? NoteVisibility.PRIVATE : visibility;
 
         StudyGroup targetGroup = null;
@@ -296,6 +296,20 @@ public class NoteService {
                 || containsIgnoreCase(note.getTags(), needle)
                 || containsIgnoreCase(note.getContent(), needle)
                 || note.getOwner().getUsernameLower().contains(needle);
+    }
+
+    private String normalizeTags(String rawTags) {
+        if (rawTags == null || rawTags.isBlank()) {
+            return "";
+        }
+        java.util.Set<String> normalized = new java.util.LinkedHashSet<>();
+        for (String token : rawTags.trim().split("[\\s,]+")) {
+            String cleaned = token.replaceAll("^#+", "").trim();
+            if (!cleaned.isEmpty()) {
+                normalized.add("#" + cleaned);
+            }
+        }
+        return String.join(" ", normalized);
     }
 
     private boolean containsIgnoreCase(String text, String needle) {
