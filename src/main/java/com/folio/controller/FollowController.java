@@ -20,8 +20,10 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 
 @Controller
@@ -55,8 +57,25 @@ public class FollowController {
         boolean isOwnProfile = Objects.equals(viewer.getId(), target.getId());
         FollowStatus followStatus = followService.getFollowStatusMap(viewer).get(target.getId());
         boolean canSeeNotes = isOwnProfile || !target.isPrivateAccount() || followStatus == FollowStatus.ACCEPTED;
-        List<Note> visibleNotes = canSeeNotes ? noteService.getVisibleProfileNotes(target, viewer) : List.of();
-        List<Document> publicDocuments = canSeeNotes ? documentService.getPublicDocumentsForUser(target) : List.of();
+        List<Note> visibleNotes = isOwnProfile
+                ? noteService.getMyNotes(target, "all", "")
+                : (canSeeNotes ? noteService.getVisibleProfileNotes(target, viewer) : List.of());
+        List<Document> visibleDocuments = isOwnProfile
+                ? documentService.getMyDocuments(target, "")
+                : (canSeeNotes ? documentService.getPublicDocumentsForUser(target) : List.of());
+
+        Map<Long, String> docDates = new HashMap<>();
+        Map<Long, String> docExts = new HashMap<>();
+        for (Document d : visibleDocuments) {
+            docDates.put(d.getId(), d.getCreatedAt() != null ? DATE_FORMATTER.format(d.getCreatedAt()) : "");
+            String fn = d.getOriginalFilename();
+            if (fn != null && fn.contains(".")) {
+                String ext = fn.substring(fn.lastIndexOf('.') + 1).toUpperCase(Locale.ROOT);
+                docExts.put(d.getId(), ext.length() > 4 ? ext.substring(0, 4) : ext);
+            } else {
+                docExts.put(d.getId(), "BELGE");
+            }
+        }
 
         model.addAttribute("username", viewer.getUsername());
         model.addAttribute("displayName", viewer.getDisplayName());
@@ -79,7 +98,9 @@ public class FollowController {
         model.addAttribute("followStatus", followStatus != null ? followStatus.name() : "NONE");
         model.addAttribute("canSeeNotes", canSeeNotes);
         model.addAttribute("notes", visibleNotes);
-        model.addAttribute("publicDocuments", publicDocuments);
+        model.addAttribute("publicDocuments", visibleDocuments);
+        model.addAttribute("docDateByDocId", docDates);
+        model.addAttribute("docExtByDocId", docExts);
         model.addAttribute("followerCount", followService.countFollowers(target.getId()));
         model.addAttribute("followingCount", followService.countFollowing(target.getId()));
 

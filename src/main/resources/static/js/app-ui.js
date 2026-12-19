@@ -487,6 +487,48 @@
 
     document.addEventListener('click', closeAllPopovers);
 
+    // 4. Profile Notlar / Belgeler Tabs & 3-Dot Card Menus
+    document.querySelectorAll('[data-profile-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const targetId = btn.getAttribute('data-profile-tab');
+            const container = btn.closest('.profile-card') || document;
+            container.querySelectorAll('[data-profile-tab]').forEach((b) => {
+                const active = b === btn;
+                b.classList.toggle('is-active', active);
+                b.setAttribute('aria-selected', active ? 'true' : 'false');
+            });
+            container.querySelectorAll('[data-profile-panel]').forEach((panel) => {
+                panel.hidden = panel.id !== targetId;
+            });
+        });
+    });
+
+    function closeAllDotMenus() {
+        document.querySelectorAll('.card-dots-menu').forEach((m) => { m.hidden = true; });
+        document.querySelectorAll('.card-dots-btn').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+    }
+    document.querySelectorAll('.card-dots-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const menu = btn.parentElement ? btn.parentElement.querySelector('.card-dots-menu') : null;
+            if (!menu) return;
+            const willOpen = menu.hidden;
+            closeAllDotMenus();
+            if (willOpen) {
+                menu.hidden = false;
+                btn.setAttribute('aria-expanded', 'true');
+            }
+        });
+    });
+    document.querySelectorAll('.card-dots-menu').forEach((menu) => {
+        menu.addEventListener('click', (e) => {
+            if (e.target.closest('.js-delete-note-btn, .js-delete-doc-btn')) {
+                closeAllDotMenus();
+            }
+        });
+    });
+    document.addEventListener('click', closeAllDotMenus);
+
     // 6. Chat '+' Attach File or Document Popover
     const chatAttachBtn = document.getElementById('chat-attach-btn');
     const chatAttachPopover = document.getElementById('chat-attach-popover');

@@ -114,6 +114,7 @@ public class NoteController {
     public String deleteNote(
             @PathVariable Long id,
             @RequestParam(value = "returnTab", defaultValue = "all") String returnTab,
+            @RequestParam(value = "redirectTo", defaultValue = "") String redirectTo,
             Authentication authentication,
             RedirectAttributes redirectAttributes
     ) {
@@ -122,6 +123,9 @@ public class NoteController {
             redirectAttributes.addFlashAttribute("actionFeedback", "deleted");
         } catch (IllegalArgumentException | SecurityException ex) {
             redirectAttributes.addFlashAttribute("flashError", ex.getMessage());
+        }
+        if (redirectTo != null && redirectTo.startsWith("/")) {
+            return "redirect:" + redirectTo;
         }
         return "redirect:/dashboard?tab=" + returnTab;
     }

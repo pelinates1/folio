@@ -1358,11 +1358,12 @@ input::-ms-clear {
 
 /* Profile Page */
 .profile-main {
-    padding: 24px 18px;
+    padding: 18px;
 }
 
 .profile-container {
-    max-width: 600px;
+    width: 100%;
+    max-width: none;
     margin: 0 auto;
     display: grid;
     gap: 18px;
@@ -3079,6 +3080,119 @@ input::-ms-clear {
     color: #b91c1c;
     font-size: 0.84rem;
     font-weight: 600;
+}
+
+/* Profile 2-Tab Switcher (Notlar / Belgeler) & 3-Dot Delete Menu */
+.profile-section-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-bottom: 1.5px solid #e7dffe;
+    margin-bottom: 16px;
+}
+
+.profile-tab-btn {
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    padding: 12px 10px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.profile-tab-btn:hover {
+    color: var(--primary-dark);
+    background: #faf7ff;
+}
+
+.profile-tab-btn.is-active {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+}
+
+.profile-tab-count {
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #efe8ff;
+    color: var(--primary-dark);
+}
+
+.profile-tab-btn.is-active .profile-tab-count {
+    background: var(--primary);
+    color: #ffffff;
+}
+
+.user-profile-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.card-dots-wrap {
+    position: relative;
+}
+
+.card-dots-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.14s ease, color 0.14s ease;
+}
+
+.card-dots-btn:hover {
+    background: #f3eeff;
+    color: var(--text);
+}
+
+.card-dots-menu {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 0;
+    min-width: 112px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.12);
+    padding: 4px;
+    z-index: 25;
+}
+
+.card-dots-item {
+    width: 100%;
+    text-align: left;
+    background: none;
+    border: none;
+    border-radius: 7px;
+    padding: 8px 12px;
+    font-family: inherit;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.card-dots-danger {
+    color: #dc2626;
+}
+
+.card-dots-danger:hover {
+    background: #fef2f2;
 }
 
 @media (max-width: 740px) {

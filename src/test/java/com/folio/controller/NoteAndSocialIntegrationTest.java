@@ -329,7 +329,7 @@ class NoteAndSocialIntegrationTest {
 
         Long noteId = noteRepository.findAll().get(0).getId();
 
-        // Alice does NOT see her own note in Discover, but sees it in Documents and Profile
+        // Alice does NOT see her own note in Discover or Belgelerim, but sees it in Profile
         mockMvc.perform(get("/dashboard?tab=discover").with(user("alice")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(not(containsString("Alice Kendi Notu"))));
@@ -338,7 +338,7 @@ class NoteAndSocialIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(not(containsString("Alice Kendi Notu"))));
 
-        mockMvc.perform(get("/profile").with(user("alice")))
+        mockMvc.perform(get("/users/alice").with(user("alice")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Alice Kendi Notu")));
 
@@ -349,5 +349,33 @@ class NoteAndSocialIntegrationTest {
         mockMvc.perform(get("/dashboard?tab=liked").with(user("bob")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Alice Kendi Notu")));
+    }
+
+    @Test
+    void tagsAreAutomaticallyPrefixedWithHashOnCreateAndEdit() throws Exception {
+        mockMvc.perform(post("/notes")
+                        .with(user("alice"))
+                        .with(csrf())
+                        .param("title", "Etiket Testi")
+                        .param("category", "Genel")
+                        .param("content", "İçerik")
+                        .param("tags", "matematik, final #ozet")
+                        .param("visibility", "PUBLIC"))
+                .andExpect(status().is3xxRedirection());
+
+        Note saved = noteRepository.findAll().get(0);
+        assertEquals("#matematik #final #ozet", saved.getTags());
+
+        mockMvc.perform(post("/notes/" + saved.getId() + "/edit")
+                        .with(user("alice"))
+                        .with(csrf())
+                        .param("title", "Etiket Testi")
+                        .param("category", "Genel")
+                        .param("content", "İçerik")
+                        .param("tags", "vize analiz")
+                        .param("visibility", "PUBLIC"))
+                .andExpect(status().is3xxRedirection());
+
+        assertEquals("#vize #analiz", noteRepository.findById(saved.getId()).orElseThrow().getTags());
     }
 }

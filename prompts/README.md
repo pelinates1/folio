@@ -15,3 +15,4 @@ FOLİO projesini geliştirirken adım adım kullandığım prompt notları:
 - [11 - Belgelerim Sayfası](11-belgelerim-sayfasi.md)
 - [12 - Mesajlar Sayfası](12-mesajlar-sayfasi.md)
 - [13 - Çalışma Grupları Yenilemesi](13-calisma-gruplari-yenilemesi.md)
+- [14 - Profilim ve Ayarlar Sayfalarının Ayrılması](14-profilim-ve-ayarlar-ayrimi.md)

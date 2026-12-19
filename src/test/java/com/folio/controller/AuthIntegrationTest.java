@@ -114,7 +114,8 @@ class AuthIntegrationTest {
         mockMvc.perform(get("/dashboard").session(session))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("pelin")))
-                .andExpect(content().string(containsString("Profil ve Ayarlar")))
+                .andExpect(content().string(containsString("Profilim")))
+                .andExpect(content().string(containsString("Ayarlar")))
                 .andExpect(content().string(containsString("Çıkış Yap")));
 
         mockMvc.perform(get("/profile").session(session))

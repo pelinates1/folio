@@ -109,9 +109,15 @@ class DocumentIntegrationTest {
 
         Document saved = documentRepository.findAll().get(0);
 
-        // Visible in Belgelerim, NOT in Notlarım
+        // Visible in Belgelerim and Profile's Belgeler tab, NOT in Notlarım
         mockMvc.perform(get("/dashboard?tab=documents").with(user("belge.sahibi")))
                 .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Bahar Dönemi Öğrenci Belgem")));
+
+        mockMvc.perform(get("/users/belge.sahibi").with(user("belge.sahibi")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("user-tab-notes")))
+                .andExpect(content().string(containsString("user-tab-docs")))
                 .andExpect(content().string(containsString("Bahar Dönemi Öğrenci Belgem")));
 
         mockMvc.perform(get("/dashboard?tab=all").with(user("belge.sahibi")))
@@ -135,6 +141,11 @@ class DocumentIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Bahar Dönemi Öğrenci Belgem")))
                 .andExpect(content().string(containsString("Staj başvurusu için")));
+
+        // Sender also sees sent document in Mesajlar conversation (and NOT under Belgelerim card)
+        mockMvc.perform(get("/dashboard?tab=messages&peer=alici.uye").with(user("belge.sahibi")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Bahar Dönemi Öğrenci Belgem")));
 
         mockMvc.perform(get("/dashboard?tab=documents").with(user("belge.sahibi")))
                 .andExpect(status().isOk())
