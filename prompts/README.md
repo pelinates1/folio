@@ -22,3 +22,4 @@ FOLİO projesini geliştirirken adım adım kullandığım prompt notları:
 - [18 - Yardım Merkezi Sayfasının Yenilenmesi](18-yardim-merkezi.md)
 - [19 - Giriş Sayfasına Yeni Özelliklerin Eklenmesi](19-giris-sayfasi-yeni-ozellikler.md)
 - [20 - Takip Edebileceğin Kişiler Buton Rengi Uyumu](20-kisiler-takip-butonu.md)
+- [21 - Takip İstekleri Buton Renklerinin Uyumlu Hale Getirilmesi](21-takip-istekleri-buton-uyumu.md)

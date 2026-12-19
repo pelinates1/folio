@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title th:text="${sectionTitle} + ' - FOLİO'">FOLİO</title>
-    <link rel="stylesheet" th:href="@{/css/style.css(v=44)}">
+    <link rel="stylesheet" th:href="@{/css/style.css(v=45)}">
 </head>
 <body class="app-body">
 <!-- X-Style Top Header -->
@@ -352,10 +352,10 @@
                 </a>
                 <div class="request-actions">
                     <form th:action="@{'/follow-requests/' + ${req.id} + '/accept'}" method="post">
-                        <button type="submit" class="btn btn-primary btn-sm btn-pill">Kabul Et</button>
+                        <button type="submit" class="btn btn-primary btn-sm btn-pill btn-follow-dark">Kabul Et</button>
                     </form>
                     <form th:action="@{'/follow-requests/' + ${req.id} + '/reject'}" method="post">
-                        <button type="submit" class="btn btn-outline btn-sm btn-pill">Reddet</button>
+                        <button type="submit" class="btn btn-outline btn-sm btn-pill btn-follow-dark-outline">Reddet</button>
                     </form>
                 </div>
             </article>

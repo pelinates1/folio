@@ -3768,3 +3768,15 @@ input::-ms-clear {
     border-color: #312e81;
     box-shadow: 0 6px 16px rgba(30, 27, 75, 0.34);
 }
+
+.btn.btn-follow-dark-outline {
+    background: #ffffff;
+    border-color: #1e1b4b;
+    color: #1e1b4b;
+}
+
+.btn.btn-follow-dark-outline:hover {
+    background: #eef2ff;
+    border-color: #312e81;
+    color: #1e1b4b;
+}
