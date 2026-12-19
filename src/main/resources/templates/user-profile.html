@@ -4,17 +4,23 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title th:text="'@' + ${targetUser.username} + ' - FOLİO'">Profil - FOLİO</title>
-    <link rel="stylesheet" th:href="@{/css/style.css(v=40)}">
+    <link rel="stylesheet" th:href="@{/css/style.css(v=46)}">
 </head>
 <body class="app-body">
 <header class="x-header">
     <div class="x-header-bar">
-        <button type="button" id="drawer-open-btn" class="x-avatar-btn" aria-label="Menüyü aç" aria-expanded="false" aria-controls="x-drawer">
+        <button th:if="${isOwnProfile}" type="button" id="drawer-open-btn" class="x-avatar-btn" aria-label="Menüyü aç" aria-expanded="false" aria-controls="x-drawer">
             <img th:if="${avatarUrl}" th:src="${avatarUrl}" alt="Profil fotoğrafı" class="avatar-img">
             <span th:unless="${avatarUrl}" class="avatar-circle" th:text="${userInitial}">P</span>
         </button>
+        <button th:unless="${isOwnProfile}" type="button" class="x-back-btn" aria-label="Geri dön" title="Geri dön"
+                onclick="if (window.history.length > 1) { window.history.back(); } else { window.location.href = '/dashboard?tab=discover'; }">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+            </svg>
+        </button>
 
-        <a href="/dashboard?tab=discover" class="x-center-logo" aria-label="FOLİO Ana Ekran">F</a>
+        <a href="/dashboard?tab=discover" class="x-center-logo" aria-label="FOLİO Ana Ekran">FOLİO</a>
 
         <div class="x-header-spacer" aria-hidden="true"></div>
     </div>
@@ -107,8 +113,8 @@
 
 <main class="profile-main">
     <div class="profile-container">
-        <div class="alert alert-error" th:if="${flashError}" th:text="${flashError}">Hata</div>
-        <div class="alert alert-success" th:if="${flashSuccess}" th:text="${flashSuccess}">Başarılı</div>
+        <div class="alert alert-error js-auto-hide-alert" th:if="${flashError}" th:text="${flashError}">Hata</div>
+        <div class="alert alert-success js-auto-hide-alert" th:if="${flashSuccess}" th:text="${flashSuccess}">Başarılı</div>
 
         <section class="profile-card profile-hero-card">
             <div class="profile-wave-cover" aria-hidden="true">
@@ -138,7 +144,7 @@
                     <a th:href="@{/dashboard(tab='messages', peer=${targetUser.username})}" class="btn btn-outline btn-pill btn-sm">Mesaj Gönder</a>
                     <form th:if="${followStatus == 'NONE'}" th:action="@{'/users/' + ${targetUser.username} + '/follow'}" method="post">
                         <input type="hidden" name="redirectTo" th:value="'/users/' + ${targetUser.username}">
-                        <button type="submit" class="btn btn-primary btn-pill btn-sm">Takip Et</button>
+                        <button type="submit" class="btn btn-primary btn-pill btn-sm btn-follow-dark">Takip Et</button>
                     </form>
                     <form th:if="${followStatus == 'PENDING'}" th:action="@{'/users/' + ${targetUser.username} + '/unfollow'}" method="post">
                         <input type="hidden" name="redirectTo" th:value="'/users/' + ${targetUser.username}">

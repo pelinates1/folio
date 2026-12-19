@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title th:text="${sectionTitle} + ' - FOLİO'">FOLİO</title>
-    <link rel="stylesheet" th:href="@{/css/style.css(v=45)}">
+    <link rel="stylesheet" th:href="@{/css/style.css(v=46)}">
 </head>
 <body class="app-body">
 <!-- X-Style Top Header -->
@@ -15,7 +15,7 @@
             <span th:unless="${avatarUrl}" class="avatar-circle" th:text="${userInitial}">P</span>
         </button>
 
-        <a href="/dashboard?tab=discover" class="x-center-logo" aria-label="FOLİO Ana Ekran">F</a>
+        <a href="/dashboard?tab=discover" class="x-center-logo" aria-label="FOLİO Ana Ekran">FOLİO</a>
 
         <div class="x-header-spacer" aria-hidden="true"></div>
     </div>
@@ -127,8 +127,8 @@
 
 <!-- Full-Screen Main Content -->
 <main class="x-main" th:classappend="${activeTab == 'messages'} ? ' x-main-messages' : (${activeTab == 'discover' or activeTab == 'following' or activeTab == 'people' or activeTab == 'all' or activeTab == 'private' or activeTab == 'group' or activeTab == 'public'} ? ' x-main-has-dock' : '')">
-    <div class="alert alert-error" th:if="${flashError}" th:text="${flashError}">Hata</div>
-    <div class="alert alert-success" th:if="${flashSuccess}" th:text="${flashSuccess}">Başarılı</div>
+    <div class="alert alert-error js-auto-hide-alert" th:if="${flashError}" th:text="${flashError}">Hata</div>
+    <div class="alert alert-success js-auto-hide-alert" th:if="${flashSuccess}" th:text="${flashSuccess}">Başarılı</div>
 
     <!-- Search Bar + Separate Filter & Sort Popovers on the Right -->
     <div class="x-search-action-row" th:if="${activeTab != 'requests' and activeTab != 'messages'}">
@@ -344,10 +344,13 @@
         <div class="request-list" th:if="${!pendingRequests.isEmpty()}">
             <article class="panel-card request-row person-card" th:each="req : ${pendingRequests}">
                 <a th:href="@{'/users/' + ${req.follower.username}}" class="person-link">
-                    <span class="avatar-circle person-avatar-ring" th:text="${req.follower.displayInitial}">U</span>
+                    <img th:if="${req.follower.avatarFilename != null and !req.follower.avatarFilename.isBlank()}"
+                         th:src="@{'/profile/avatar/' + ${req.follower.username}}" alt="Profil fotoğrafı" class="avatar-img person-avatar-ring">
+                    <span th:unless="${req.follower.avatarFilename != null and !req.follower.avatarFilename.isBlank()}"
+                          class="avatar-circle person-avatar-ring" th:text="${req.follower.displayInitial}">U</span>
                     <div>
                         <strong th:text="${req.follower.displayName}">Ad Soyad</strong>
-                        <small class="muted-sm" th:text="'@' + ${req.follower.username} + ' seni takip etmek istiyor'">istek</small>
+                        <small class="muted-sm">seni takip etmek istiyor</small>
                     </div>
                 </a>
                 <div class="request-actions">

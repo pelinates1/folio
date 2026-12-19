@@ -3780,3 +3780,43 @@ input::-ms-clear {
     border-color: #312e81;
     color: #1e1b4b;
 }
+
+/* Center Header Wordmark ("FOLİO") & Profile Back Button */
+.x-center-logo {
+    width: auto;
+    height: auto;
+    padding: 4px 10px;
+    border-radius: 10px;
+    background: transparent;
+    box-shadow: none;
+    font-size: 1.28rem;
+    font-weight: 900;
+    letter-spacing: 0.12em;
+    background-image: linear-gradient(135deg, #1e1b4b 0%, #6d28d9 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.x-center-logo:hover {
+    transform: scale(1.03);
+}
+
+.x-back-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: #1e1b4b;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.x-back-btn:hover {
+    background: #f3e8ff;
+    color: #5b21b6;
+}
