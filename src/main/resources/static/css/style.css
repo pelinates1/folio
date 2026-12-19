@@ -3754,3 +3754,17 @@ input::-ms-clear {
     color: #475569;
     line-height: 1.58;
 }
+
+/* People Tab Option 3: Deep Indigo-Black Follow Button */
+.btn.btn-follow-dark {
+    background: #1e1b4b;
+    border-color: #1e1b4b;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(30, 27, 75, 0.26);
+}
+
+.btn.btn-follow-dark:hover {
+    background: #312e81;
+    border-color: #312e81;
+    box-shadow: 0 6px 16px rgba(30, 27, 75, 0.34);
+}

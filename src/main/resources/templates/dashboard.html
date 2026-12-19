@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title th:text="${sectionTitle} + ' - FOLİO'">FOLİO</title>
-    <link rel="stylesheet" th:href="@{/css/style.css(v=40)}">
+    <link rel="stylesheet" th:href="@{/css/style.css(v=44)}">
 </head>
 <body class="app-body">
 <!-- X-Style Top Header -->
@@ -279,7 +279,7 @@
                 </a>
                 <form th:action="@{'/users/' + ${person.username} + '/follow'}" method="post">
                     <input type="hidden" name="redirectTo" value="/dashboard?tab=people">
-                    <button type="submit" class="btn btn-primary btn-sm btn-pill">Takip Et</button>
+                    <button type="submit" class="btn btn-primary btn-sm btn-pill btn-follow-dark">Takip Et</button>
                 </form>
             </article>
         </div>
