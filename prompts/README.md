@@ -20,3 +20,4 @@ FOLİO projesini geliştirirken adım adım kullandığım prompt notları:
 - [16 - Ana Sayfa ve Sabit Su Dalgası Alt Barı](16-ana-sayfa-alt-bari.md)
 - [17 - Tüm Sayfalarda Uyumlu Su Dalgası Tasarımı ve Notlarım Alt Barı](17-su-dalgasi-tasarim-yenilemesi.md)
 - [18 - Yardım Merkezi Sayfasının Yenilenmesi](18-yardim-merkezi.md)
+- [19 - Giriş Sayfasına Yeni Özelliklerin Eklenmesi](19-giris-sayfasi-yeni-ozellikler.md)
