@@ -1,8 +1,10 @@
 package com.folio.controller;
 
+import com.folio.model.Document;
 import com.folio.model.User;
 import com.folio.repository.UserRepository;
 import com.folio.service.AuthService;
+import com.folio.service.DocumentService;
 import com.folio.service.FollowService;
 import com.folio.service.NoteService;
 import org.springframework.beans.factory.annotation.Value;
@@ -29,7 +31,10 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -43,6 +48,7 @@ public class ProfileController {
     private final AuthService authService;
     private final FollowService followService;
     private final NoteService noteService;
+    private final DocumentService documentService;
     private final UserDetailsService userDetailsService;
     private final Path avatarStorageDir;
 
@@ -51,6 +57,7 @@ public class ProfileController {
             AuthService authService,
             FollowService followService,
             NoteService noteService,
+            DocumentService documentService,
             UserDetailsService userDetailsService,
             @Value("${folio.upload.dir:./uploads}") String uploadDir
     ) {
@@ -58,6 +65,7 @@ public class ProfileController {
         this.authService = authService;
         this.followService = followService;
         this.noteService = noteService;
+        this.documentService = documentService;
         this.userDetailsService = userDetailsService;
         this.avatarStorageDir = Paths.get(uploadDir, "avatars").toAbsolutePath().normalize();
     }
@@ -81,22 +89,34 @@ public class ProfileController {
             String original = file.getOriginalFilename() == null ? "" : file.getOriginalFilename();
             int dot = original.lastIndexOf('.');
             String ext = dot >= 0 ? original.substring(dot + 1).toLowerCase(Locale.ROOT) : "";
-            if (!ALLOWED_IMAGE_EXT.contains(ext)) {
-                throw new IllegalArgumentException("Sadece PNG, JPG, JPEG veya WEBP formatında fotoğraf yüklenebilir.");
+            String contentType = file.getContentType() == null ? "" : file.getContentType().toLowerCase(Locale.ROOT);
+            if (!ALLOWED_IMAGE_EXT.contains(ext) || (!contentType.isEmpty() && !contentType.startsWith("image/"))) {
+                throw new IllegalArgumentException("Sadece resim dosyaları (PNG, JPG, JPEG, WEBP) yüklenebilir.");
             }
-
-            Files.createDirectories(avatarStorageDir);
-            String storedName = UUID.randomUUID() + "." + ext;
-            Path target = avatarStorageDir.resolve(storedName).normalize();
-            Files.copy(file.getInputStream(), target, StandardCopyOption.REPLACE_EXISTING);
+            byte[] bytes = file.getBytes();
+            if (!isValidImageBytes(bytes, ext)) {
+                throw new IllegalArgumentException("Geçersiz resim dosyası. Lütfen gerçek bir resim seçin.");
+            }
 
             String canonical = authentication.getName().toLowerCase(Locale.ROOT);
             User user = userRepository.findByUsernameLower(canonical)
                     .orElseThrow(() -> new IllegalArgumentException("Kullanıcı bulunamadı."));
+
+            Files.createDirectories(avatarStorageDir);
+            if (user.getAvatarFilename() != null && !user.getAvatarFilename().isBlank()) {
+                Path currentAvatar = avatarStorageDir.resolve(user.getAvatarFilename()).normalize();
+                if (currentAvatar.startsWith(avatarStorageDir) && Files.exists(currentAvatar)
+                        && java.util.Arrays.equals(Files.readAllBytes(currentAvatar), bytes)) {
+                    throw new IllegalArgumentException("Bu fotoğraf zaten mevcut profil fotoğrafınız.");
+                }
+            }
+
+            String storedName = UUID.randomUUID() + "." + ext;
+            Path target = avatarStorageDir.resolve(storedName).normalize();
+            Files.write(target, bytes);
+
             user.setAvatarFilename(storedName);
             userRepository.save(user);
-
-            model.addAttribute("avatarSuccess", "Profil fotoğrafınız güncellendi.");
         } catch (IllegalArgumentException ex) {
             model.addAttribute("avatarError", ex.getMessage());
         } catch (IOException ex) {
@@ -136,7 +156,22 @@ public class ProfileController {
     ) {
         Authentication effectiveAuth = authentication;
         try {
-            User updated = authService.updateProfileInfo(authentication.getName(), fullName, newUsername);
+            String cleanFull = fullName == null ? "" : fullName.trim();
+            String cleanUser = newUsername == null ? "" : newUsername.trim();
+            if (cleanFull.isEmpty()) {
+                throw new IllegalArgumentException("Ad Soyad alanı boş bırakılamaz.");
+            }
+            if (cleanUser.isEmpty()) {
+                throw new IllegalArgumentException("Kullanıcı adı boş bırakılamaz.");
+            }
+            User current = userRepository.findByUsernameLower(authentication.getName().toLowerCase(Locale.ROOT))
+                    .orElseThrow(() -> new IllegalArgumentException("Kullanıcı bulunamadı."));
+            String existingFull = current.getFullName() == null ? "" : current.getFullName().trim();
+            if (existingFull.equals(cleanFull) && current.getUsername().equals(cleanUser)) {
+                throw new IllegalArgumentException("Herhangi bir değişiklik yapmadınız.");
+            }
+
+            User updated = authService.updateProfileInfo(authentication.getName(), cleanFull, cleanUser);
             if (!updated.getUsername().equals(authentication.getName())) {
                 UserDetails updatedDetails = userDetailsService.loadUserByUsername(updated.getUsername());
                 UsernamePasswordAuthenticationToken newAuth = new UsernamePasswordAuthenticationToken(
@@ -165,10 +200,17 @@ public class ProfileController {
         String canonical = authentication.getName().toLowerCase(Locale.ROOT);
         User user = userRepository.findByUsernameLower(canonical)
                 .orElseThrow(() -> new IllegalArgumentException("Kullanıcı bulunamadı."));
+        if (user.isPrivateAccount() == privateAccount) {
+            model.addAttribute("privacyError", privateAccount
+                    ? "Hesabınız zaten Gizli Hesap olarak seçili."
+                    : "Hesabınız zaten Herkese Açık Hesap olarak seçili.");
+            populateProfileModel(authentication, model);
+            return "profile";
+        }
         user.setPrivateAccount(privateAccount);
         userRepository.save(user);
         model.addAttribute("privacySuccess", privateAccount
-                ? "Hesabınız gizli olarak ayarlandı. Artık takip isteklerini siz onaylayacaksınız."
+                ? "Hesabınız gizli olarak ayarlandı."
                 : "Hesabınız herkese açık olarak ayarlandı.");
         populateProfileModel(authentication, model);
         return "profile";
@@ -207,6 +249,22 @@ public class ProfileController {
             model.addAttribute("isPrivateAccount", user.isPrivateAccount());
             model.addAttribute("pendingCount", followService.getPendingRequestsFor(user).size());
             model.addAttribute("myNotes", noteService.getMyNotes(user, "all", ""));
+            List<Document> myDocs = documentService.getMyDocuments(user, "");
+            Map<Long, String> docDates = new HashMap<>();
+            Map<Long, String> docExts = new HashMap<>();
+            for (Document d : myDocs) {
+                docDates.put(d.getId(), d.getCreatedAt() != null ? DATE_FORMATTER.format(d.getCreatedAt()) : "");
+                String fn = d.getOriginalFilename();
+                if (fn != null && fn.contains(".")) {
+                    String ext = fn.substring(fn.lastIndexOf('.') + 1).toUpperCase(Locale.ROOT);
+                    docExts.put(d.getId(), ext.length() > 4 ? ext.substring(0, 4) : ext);
+                } else {
+                    docExts.put(d.getId(), "BELGE");
+                }
+            }
+            model.addAttribute("myDocuments", myDocs);
+            model.addAttribute("docDateByDocId", docDates);
+            model.addAttribute("docExtByDocId", docExts);
             if (user.getCreatedAt() != null) {
                 model.addAttribute("joinedDate", DATE_FORMATTER.format(user.getCreatedAt()));
             }
@@ -214,5 +272,20 @@ public class ProfileController {
                 model.addAttribute("avatarUrl", "/profile/avatar/" + user.getUsername());
             }
         });
+    }
+
+    private boolean isValidImageBytes(byte[] bytes, String ext) {
+        if (bytes == null || bytes.length < 12) {
+            return false;
+        }
+        if ("webp".equals(ext)) {
+            return bytes[0] == 'R' && bytes[1] == 'I' && bytes[2] == 'F' && bytes[3] == 'F'
+                    && bytes[8] == 'W' && bytes[9] == 'E' && bytes[10] == 'B' && bytes[11] == 'P';
+        }
+        try {
+            return javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(bytes)) != null;
+        } catch (IOException ex) {
+            return false;
+        }
     }
 }

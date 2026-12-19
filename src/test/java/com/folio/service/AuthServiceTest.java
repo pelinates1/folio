@@ -117,6 +117,21 @@ class AuthServiceTest {
     }
 
     @Test
+    void changePasswordRejectsSameAsCurrentPassword() {
+        User existing = new User("pelin", "pelin", "$2a$10$old");
+        when(userRepository.findByUsernameLower("pelin")).thenReturn(Optional.of(existing));
+        when(passwordEncoder.matches("samePass", "$2a$10$old")).thenReturn(true);
+
+        IllegalArgumentException ex = assertThrows(
+                IllegalArgumentException.class,
+                () -> authService.changePassword("pelin", "samePass", "samePass", "samePass")
+        );
+
+        assertEquals("Yeni şifre mevcut şifre ile aynı olamaz.", ex.getMessage());
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
     void updateProfileInfoUpdatesFullNameAndUniqueUsername() {
         User existing = new User("pelin.ates", "pelin.ates", "$2a$10$hash");
         when(userRepository.findByUsernameLower("pelin.ates")).thenReturn(Optional.of(existing));

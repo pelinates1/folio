@@ -308,6 +308,7 @@
         }, 3500);
     }
 
+    // Inline validation on "Üye Ekle" panel (stays open, shows temporary warning)
     document.querySelectorAll('.add-member-panel').forEach((form) => {
         form.addEventListener('submit', (e) => {
             const checked = form.querySelectorAll('input[name="memberUsernames"]:checked');
@@ -320,6 +321,7 @@
         });
     });
 
+    // Inline duplicate group check on "Yeni Çalışma Grubu Oluştur" modal (stays open, shows temporary warning)
     const createGroupForm = groupModal ? groupModal.querySelector('form') : null;
     const createGroupError = document.getElementById('group-create-error');
     if (createGroupForm) {
@@ -487,8 +489,102 @@
 
     document.addEventListener('click', closeAllPopovers);
 
-    // 4. Profile Notlar / Belgeler Tabs & 3-Dot Card Menus
-    document.querySelectorAll('[data-profile-tab]').forEach((btn) => {
+    // 4. Preserve scroll position on Ayarlar (/profile) & auto-hide temporary alerts
+    const savedProfileScroll = sessionStorage.getItem('folio_profile_scroll_y');
+    if (savedProfileScroll !== null && window.location.pathname.startsWith('/profile')) {
+        sessionStorage.removeItem('folio_profile_scroll_y');
+        requestAnimationFrame(() => window.scrollTo(0, parseInt(savedProfileScroll, 10) || 0));
+    }
+    if (window.location.pathname.startsWith('/profile')) {
+        document.querySelectorAll('.profile-card form').forEach((form) => {
+            form.addEventListener('submit', (e) => {
+                if (!e.defaultPrevented) {
+                    sessionStorage.setItem('folio_profile_scroll_y', String(window.scrollY));
+                }
+            });
+        });
+    }
+
+    function showTempAlert(el, msg) {
+        if (!el) return;
+        el.textContent = msg;
+        el.hidden = false;
+        el.style.opacity = '1';
+        clearTimeout(el._hideTimer);
+        el._hideTimer = setTimeout(() => {
+            el.style.transition = 'opacity 0.3s ease';
+            el.style.opacity = '0';
+            setTimeout(() => { el.hidden = true; }, 320);
+        }, 3500);
+    }
+
+    const profileInfoForm = document.getElementById('profile-info-form');
+    const infoClientError = document.getElementById('info-client-error');
+    if (profileInfoForm) {
+        profileInfoForm.addEventListener('submit', (e) => {
+            const initFull = (profileInfoForm.getAttribute('data-initial-fullname') || '').trim();
+            const initUser = (profileInfoForm.getAttribute('data-initial-username') || '').trim();
+            const curFull = (profileInfoForm.querySelector('#fullName')?.value || '').trim();
+            const curUser = (profileInfoForm.querySelector('#profileUsername')?.value || '').trim();
+            if (curFull === initFull && curUser === initUser) {
+                e.preventDefault();
+                showTempAlert(infoClientError, 'Herhangi bir değişiklik yapmadınız.');
+            }
+        });
+    }
+
+    const profilePrivacyForm = document.getElementById('profile-privacy-form');
+    const privacyClientError = document.getElementById('privacy-client-error');
+    if (profilePrivacyForm) {
+        profilePrivacyForm.addEventListener('submit', (e) => {
+            const curPrivate = profilePrivacyForm.getAttribute('data-current-private') === 'true';
+            const selectedRadio = profilePrivacyForm.querySelector('input[name="privateAccount"]:checked');
+            const selectedPrivate = selectedRadio && selectedRadio.value === 'true';
+            if (selectedPrivate === curPrivate) {
+                e.preventDefault();
+                showTempAlert(privacyClientError, curPrivate
+                        ? 'Hesabınız zaten Gizli Hesap olarak seçili.'
+                        : 'Hesabınız zaten Herkese Açık Hesap olarak seçili.');
+            }
+        });
+    }
+
+    document.querySelectorAll('.js-auto-hide-alert').forEach((el) => {
+        setTimeout(() => {
+            el.style.transition = 'opacity 0.3s ease';
+            el.style.opacity = '0';
+            setTimeout(() => { el.hidden = true; }, 320);
+        }, 3500);
+    });
+
+    // 4a. Strict image-only validation on avatar file picker
+    const avatarInput = document.getElementById('avatar');
+    const avatarClientError = document.getElementById('avatar-client-error');
+    if (avatarInput) {
+        avatarInput.addEventListener('change', () => {
+            const file = avatarInput.files && avatarInput.files[0];
+            if (!file) return;
+            const allowedTypes = ['image/png', 'image/jpeg', 'image/webp'];
+            const lowerName = (file.name || '').toLowerCase();
+            const allowedExt = /\.(png|jpe?g|webp)$/.test(lowerName);
+            if (!allowedExt || (file.type && !allowedTypes.includes(file.type.toLowerCase()))) {
+                avatarInput.value = '';
+                if (avatarClientError) {
+                    avatarClientError.textContent = 'Sadece resim dosyaları (PNG, JPG, JPEG, WEBP) seçebilirsiniz.';
+                    avatarClientError.hidden = false;
+                    avatarClientError.style.opacity = '1';
+                    clearTimeout(avatarClientError._hideTimer);
+                    avatarClientError._hideTimer = setTimeout(() => {
+                        avatarClientError.hidden = true;
+                    }, 3500);
+                }
+            }
+        });
+    }
+
+    // 4b. Profile Notlar / Belgeler Tabs
+    const profileTabBtns = document.querySelectorAll('[data-profile-tab]');
+    profileTabBtns.forEach((btn) => {
         btn.addEventListener('click', () => {
             const targetId = btn.getAttribute('data-profile-tab');
             const container = btn.closest('.profile-card') || document;
@@ -503,6 +599,7 @@
         });
     });
 
+    // 5. Profile 3-Dot Card Menus
     function closeAllDotMenus() {
         document.querySelectorAll('.card-dots-menu').forEach((m) => { m.hidden = true; });
         document.querySelectorAll('.card-dots-btn').forEach((b) => b.setAttribute('aria-expanded', 'false'));
@@ -527,7 +624,6 @@
             }
         });
     });
-    document.addEventListener('click', closeAllDotMenus);
 
     // 6. Chat '+' Attach File or Document Popover
     const chatAttachBtn = document.getElementById('chat-attach-btn');
@@ -600,7 +696,10 @@
         });
     });
 
-    document.addEventListener('click', closeChatAttach);
+    document.addEventListener('click', () => {
+        closeAllDotMenus();
+        closeChatAttach();
+    });
 
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
@@ -612,6 +711,7 @@
             closeDocShare();
             closeGroupModal();
             closeAllPopovers();
+            closeAllDotMenus();
             closeChatAttach();
         }
     });

@@ -124,13 +124,13 @@
                 </div>
             </div>
 
-            <div class="alert alert-error" style="margin-top: 16px;" th:if="${avatarError}" th:text="${avatarError}">Hata</div>
-            <div class="alert alert-success" style="margin-top: 16px;" th:if="${avatarSuccess}" th:text="${avatarSuccess}">Başarılı</div>
+            <div class="alert alert-error js-auto-hide-alert" style="margin-top: 16px;" th:if="${avatarError}" th:text="${avatarError}">Hata</div>
+            <div id="avatar-client-error" class="alert alert-error" style="margin-top: 16px;" hidden></div>
 
             <form th:action="@{/profile/avatar}" method="post" enctype="multipart/form-data" class="avatar-upload-form">
                 <label for="avatar" class="form-label-sm">Profil Fotoğrafı Yükle / Değiştir</label>
                 <div class="avatar-upload-row">
-                    <input id="avatar" name="avatar" type="file" accept=".png,.jpg,.jpeg,.webp" class="file-input" required>
+                    <input id="avatar" name="avatar" type="file" accept="image/png,image/jpeg,image/webp" class="file-input" required>
                     <button type="submit" class="btn btn-primary btn-sm btn-pill">Kaydet</button>
                 </div>
             </form>
@@ -138,22 +138,23 @@
 
         <section class="profile-card">
             <h2>Profil Bilgileri</h2>
-            <div class="alert alert-error" th:if="${infoError}" th:text="${infoError}">Hata</div>
-            <div class="alert alert-success" th:if="${infoSuccess}" th:text="${infoSuccess}">Güncellendi</div>
+            <div class="alert alert-error js-auto-hide-alert" th:if="${infoError}" th:text="${infoError}">Hata</div>
+            <div id="info-client-error" class="alert alert-error" hidden></div>
+            <div class="alert alert-success js-auto-hide-alert" th:if="${infoSuccess}" th:text="${infoSuccess}">Güncellendi</div>
 
-            <form th:action="@{/profile/info}" method="post" class="profile-form">
+            <form id="profile-info-form" th:action="@{/profile/info}" method="post" class="profile-form"
+                  th:attr="data-initial-fullname=${fullName},data-initial-username=${username}">
                 <div class="form-group">
                     <label for="fullName">Ad Soyad</label>
                     <input id="fullName" name="fullName" type="text" class="form-control"
-                           th:value="${fullName}" maxlength="80" placeholder="Adın ve soyadın">
-                    <span class="form-hint">Profilinde ve paylaşımlarında üstte görünen adın. İstediğin zaman değiştirebilirsin.</span>
+                           th:value="${fullName}" minlength="2" maxlength="80" placeholder="Adın ve soyadın" required>
+                    <span class="form-hint">Profilinde ve paylaşımlarında üstte görünen adın.</span>
                 </div>
 
                 <div class="form-group">
                     <label for="profileUsername">Kullanıcı Adı</label>
                     <input id="profileUsername" name="username" type="text" class="form-control"
                            th:value="${username}" minlength="3" maxlength="40" required>
-                    <span class="form-hint">Benzersiz @kullanıcıadın (her kullanıcı adı yalnızca 1 kişiye ait olabilir).</span>
                 </div>
 
                 <button type="submit" class="btn btn-primary btn-sm btn-pill">Bilgileri Kaydet</button>
@@ -162,18 +163,18 @@
 
         <section class="profile-card">
             <h2>Hesap Gizliliği</h2>
-            <div class="alert alert-success" th:if="${privacySuccess}" th:text="${privacySuccess}">Güncellendi</div>
-            <p class="muted-sm" style="margin-bottom: 14px;">
-                Gizli hesap seçildiğinde diğer kullanıcılar herkese açık notlarını görmek için sana takip isteği göndermek zorundadır.
-            </p>
-            <form th:action="@{/profile/privacy}" method="post" class="privacy-form">
+            <div class="alert alert-error js-auto-hide-alert" th:if="${privacyError}" th:text="${privacyError}">Uyarı</div>
+            <div id="privacy-client-error" class="alert alert-error" hidden></div>
+            <div class="alert alert-success js-auto-hide-alert" th:if="${privacySuccess}" th:text="${privacySuccess}">Güncellendi</div>
+            <form id="profile-privacy-form" th:action="@{/profile/privacy}" method="post" class="privacy-form"
+                  th:attr="data-current-private=${isPrivateAccount}">
                 <label class="privacy-option">
                     <input type="radio" name="privateAccount" value="false" th:checked="${!isPrivateAccount}">
-                    <span><strong>Herkese Açık Hesap</strong> &mdash; Herkes takip edebilir</span>
+                    <span><strong>Herkese Açık Hesap</strong></span>
                 </label>
                 <label class="privacy-option">
                     <input type="radio" name="privateAccount" value="true" th:checked="${isPrivateAccount}">
-                    <span><strong>Gizli Hesap &#128274;</strong> &mdash; Takip isteklerini sen onaylarsın</span>
+                    <span><strong>Gizli Hesap &#128274;</strong></span>
                 </label>
                 <button type="submit" class="btn btn-primary btn-sm btn-pill" style="margin-top: 10px;">Gizliliği Kaydet</button>
             </form>
@@ -182,8 +183,8 @@
         <section class="profile-card">
             <h2>Şifre Değiştir</h2>
 
-            <div class="alert alert-error" th:if="${errorMessage}" th:text="${errorMessage}">Hata</div>
-            <div class="alert alert-success" th:if="${successMessage}" th:text="${successMessage}">Başarılı</div>
+            <div class="alert alert-error js-auto-hide-alert" th:if="${errorMessage}" th:text="${errorMessage}">Hata</div>
+            <div class="alert alert-success js-auto-hide-alert" th:if="${successMessage}" th:text="${successMessage}">Başarılı</div>
 
             <form th:action="@{/profile/password}" method="post" class="profile-form">
                 <div class="form-group">

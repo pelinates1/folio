@@ -74,6 +74,10 @@ public class AuthService {
             throw new IllegalArgumentException("Yeni şifre en az 4 karakter olmalıdır.");
         }
 
+        if (newPassword.equals(currentPassword)) {
+            throw new IllegalArgumentException("Yeni şifre mevcut şifre ile aynı olamaz.");
+        }
+
         if (confirmNewPassword == null || !newPassword.equals(confirmNewPassword)) {
             throw new IllegalArgumentException("Yeni şifreler birbiriyle eşleşmiyor.");
         }
