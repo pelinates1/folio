@@ -4,6 +4,7 @@ import com.folio.model.StudyGroup;
 import com.folio.repository.DocumentRepository;
 import com.folio.repository.DocumentShareRepository;
 import com.folio.repository.GroupMemberRepository;
+import com.folio.repository.MessageRepository;
 import com.folio.repository.NoteLikeRepository;
 import com.folio.repository.NoteRepository;
 import com.folio.repository.NoteSaveRepository;
@@ -44,6 +45,9 @@ class GroupIntegrationTest {
     private UserRepository userRepository;
 
     @Autowired
+    private MessageRepository messageRepository;
+
+    @Autowired
     private DocumentShareRepository documentShareRepository;
 
     @Autowired
@@ -69,6 +73,7 @@ class GroupIntegrationTest {
 
     @BeforeEach
     void setUp() {
+        messageRepository.deleteAll();
         documentShareRepository.deleteAll();
         documentRepository.deleteAll();
         noteLikeRepository.deleteAll();

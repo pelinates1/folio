@@ -3,6 +3,7 @@ package com.folio.e2e;
 import com.folio.repository.DocumentRepository;
 import com.folio.repository.DocumentShareRepository;
 import com.folio.repository.GroupMemberRepository;
+import com.folio.repository.MessageRepository;
 import com.folio.repository.NoteLikeRepository;
 import com.folio.repository.NoteRepository;
 import com.folio.repository.NoteSaveRepository;
@@ -46,6 +47,9 @@ class FolioSeleniumE2ETest {
     private AuthService authService;
 
     @Autowired
+    private MessageRepository messageRepository;
+
+    @Autowired
     private DocumentShareRepository documentShareRepository;
 
     @Autowired
@@ -81,6 +85,7 @@ class FolioSeleniumE2ETest {
 
     @BeforeEach
     void setUp() {
+        messageRepository.deleteAll();
         documentShareRepository.deleteAll();
         documentRepository.deleteAll();
         noteLikeRepository.deleteAll();

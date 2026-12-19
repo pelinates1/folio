@@ -3,6 +3,7 @@ package com.folio.controller;
 import com.folio.model.Document;
 import com.folio.model.FollowStatus;
 import com.folio.model.GroupMember;
+import com.folio.model.Message;
 import com.folio.model.Note;
 import com.folio.model.StudyGroup;
 import com.folio.model.User;
@@ -11,6 +12,7 @@ import com.folio.repository.UserRepository;
 import com.folio.service.DocumentService;
 import com.folio.service.FollowService;
 import com.folio.service.GroupService;
+import com.folio.service.MessageService;
 import com.folio.service.NoteInteractionService;
 import com.folio.service.NoteService;
 import org.springframework.security.core.Authentication;
@@ -36,8 +38,9 @@ import java.util.Set;
 public class DashboardController {
 
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd.MM.yyyy");
+    private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("dd.MM HH:mm");
     private static final Set<String> VALID_TABS = Set.of(
-            "discover", "following", "people", "all", "private", "group", "public", "documents", "liked", "groups", "archive", "requests", "saved"
+            "discover", "following", "people", "all", "private", "group", "public", "documents", "messages", "liked", "groups", "archive", "requests", "saved"
     );
     private static final Set<String> VALID_SORTS = Set.of("newest", "oldest", "likes", "saves");
 
@@ -45,6 +48,7 @@ public class DashboardController {
     private final NoteService noteService;
     private final NoteInteractionService noteInteractionService;
     private final DocumentService documentService;
+    private final MessageService messageService;
     private final GroupService groupService;
     private final FollowService followService;
 
@@ -53,6 +57,7 @@ public class DashboardController {
             NoteService noteService,
             NoteInteractionService noteInteractionService,
             DocumentService documentService,
+            MessageService messageService,
             GroupService groupService,
             FollowService followService
     ) {
@@ -60,6 +65,7 @@ public class DashboardController {
         this.noteService = noteService;
         this.noteInteractionService = noteInteractionService;
         this.documentService = documentService;
+        this.messageService = messageService;
         this.groupService = groupService;
         this.followService = followService;
     }
@@ -70,6 +76,7 @@ public class DashboardController {
             @RequestParam(value = "q", defaultValue = "") String query,
             @RequestParam(value = "cat", defaultValue = "") String category,
             @RequestParam(value = "sort", defaultValue = "newest") String sort,
+            @RequestParam(value = "peer", defaultValue = "") String peerUsername,
             Authentication authentication,
             Model model
     ) {
@@ -132,6 +139,68 @@ public class DashboardController {
             model.addAttribute("docDateByDocId", docDates);
             model.addAttribute("docExtByDocId", docExts);
             model.addAttribute("docSizeByDocId", docSizes);
+            model.addAttribute("availableRecipients", recipients);
+            model.addAttribute("notes", List.of());
+            model.addAttribute("availableCategories", List.of());
+        } else if ("messages".equals(activeTab)) {
+            List<MessageService.ConversationSummary> conversations = messageService.getConversations(currentUser);
+            User selectedPeer = null;
+            String cleanPeer = peerUsername.trim();
+            if (cleanPeer.startsWith("@")) {
+                cleanPeer = cleanPeer.substring(1);
+            }
+            if (!cleanPeer.isEmpty()) {
+                User candidate = userRepository.findByUsernameLower(cleanPeer.toLowerCase(Locale.ROOT)).orElse(null);
+                if (candidate != null && !Objects.equals(candidate.getId(), currentUser.getId())) {
+                    selectedPeer = candidate;
+                }
+            }
+            if (selectedPeer == null && !conversations.isEmpty()) {
+                selectedPeer = conversations.get(0).peer();
+            }
+
+            List<Message> chatMessages = selectedPeer != null
+                    ? messageService.getConversationWith(currentUser, selectedPeer)
+                    : List.of();
+
+            Map<Long, String> msgTimeById = new HashMap<>();
+            Map<Long, String> msgExtById = new HashMap<>();
+            Map<Long, String> msgSizeById = new HashMap<>();
+            Map<Long, String> docExts = new HashMap<>();
+            Map<Long, String> docSizes = new HashMap<>();
+            for (Message m : chatMessages) {
+                msgTimeById.put(m.getId(), m.getCreatedAt() != null ? TIME_FORMATTER.format(m.getCreatedAt()) : "");
+                if (m.getDocument() != null) {
+                    Document d = m.getDocument();
+                    docExts.putIfAbsent(d.getId(), extractExt(d.getOriginalFilename()));
+                    docSizes.putIfAbsent(d.getId(), formatSize(d.getFileSize()));
+                }
+                if (m.getAttachmentStoredName() != null) {
+                    msgExtById.put(m.getId(), extractExt(m.getAttachmentName()));
+                    msgSizeById.put(m.getId(), formatSize(m.getAttachmentSize() != null ? m.getAttachmentSize() : 0L));
+                }
+            }
+
+            Map<Long, String> convTimeByPeerId = new HashMap<>();
+            for (MessageService.ConversationSummary c : conversations) {
+                convTimeByPeerId.put(c.peer().getId(),
+                        c.lastMessage().getCreatedAt() != null ? TIME_FORMATTER.format(c.lastMessage().getCreatedAt()) : "");
+            }
+
+            List<User> recipients = userRepository.findAll().stream()
+                    .filter(u -> !Objects.equals(u.getId(), currentUser.getId()))
+                    .toList();
+
+            model.addAttribute("conversations", conversations);
+            model.addAttribute("selectedPeer", selectedPeer);
+            model.addAttribute("chatMessages", chatMessages);
+            model.addAttribute("msgTimeById", msgTimeById);
+            model.addAttribute("msgExtById", msgExtById);
+            model.addAttribute("msgSizeById", msgSizeById);
+            model.addAttribute("convTimeByPeerId", convTimeByPeerId);
+            model.addAttribute("docExtByDocId", docExts);
+            model.addAttribute("docSizeByDocId", docSizes);
+            model.addAttribute("myDocuments", documentService.getMyDocuments(currentUser, ""));
             model.addAttribute("availableRecipients", recipients);
             model.addAttribute("notes", List.of());
             model.addAttribute("availableCategories", List.of());
@@ -272,6 +341,7 @@ public class DashboardController {
             case "saved" -> "Kaydedilenler";
             case "liked" -> "Beğendiklerim";
             case "documents" -> "Belgelerim";
+            case "messages" -> "Mesajlar";
             case "all" -> "Notlarım";
             case "private" -> "Kişisel Notlarım";
             case "group" -> "Grup İçi Paylaşımlar";

@@ -4,6 +4,7 @@ import com.folio.model.Document;
 import com.folio.repository.DocumentRepository;
 import com.folio.repository.DocumentShareRepository;
 import com.folio.repository.GroupMemberRepository;
+import com.folio.repository.MessageRepository;
 import com.folio.repository.NoteLikeRepository;
 import com.folio.repository.NoteRepository;
 import com.folio.repository.NoteSaveRepository;
@@ -43,6 +44,9 @@ class DocumentIntegrationTest {
     private AuthService authService;
 
     @Autowired
+    private MessageRepository messageRepository;
+
+    @Autowired
     private DocumentShareRepository documentShareRepository;
 
     @Autowired
@@ -71,6 +75,7 @@ class DocumentIntegrationTest {
 
     @BeforeEach
     void setUp() {
+        messageRepository.deleteAll();
         documentShareRepository.deleteAll();
         documentRepository.deleteAll();
         noteLikeRepository.deleteAll();
@@ -125,7 +130,12 @@ class DocumentIntegrationTest {
                         .param("message", "Staj başvurusu için"))
                 .andExpect(status().is3xxRedirection());
 
-        // Recipient can download shared document; third party still forbidden; card has no Gönderilenler row
+        // Recipient sees sent document in Mesajlar conversation and can download it; third party still forbidden
+        mockMvc.perform(get("/dashboard?tab=messages&peer=belge.sahibi").with(user("alici.uye")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Bahar Dönemi Öğrenci Belgem")))
+                .andExpect(content().string(containsString("Staj başvurusu için")));
+
         mockMvc.perform(get("/dashboard?tab=documents").with(user("belge.sahibi")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(not(containsString("Gönderilenler:"))));

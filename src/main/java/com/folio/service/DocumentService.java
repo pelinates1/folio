@@ -2,10 +2,12 @@ package com.folio.service;
 
 import com.folio.model.Document;
 import com.folio.model.DocumentShare;
+import com.folio.model.Message;
 import com.folio.model.NoteVisibility;
 import com.folio.model.User;
 import com.folio.repository.DocumentRepository;
 import com.folio.repository.DocumentShareRepository;
+import com.folio.repository.MessageRepository;
 import com.folio.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,17 +22,20 @@ public class DocumentService {
 
     private final DocumentRepository documentRepository;
     private final DocumentShareRepository documentShareRepository;
+    private final MessageRepository messageRepository;
     private final UserRepository userRepository;
     private final FileStorageService fileStorageService;
 
     public DocumentService(
             DocumentRepository documentRepository,
             DocumentShareRepository documentShareRepository,
+            MessageRepository messageRepository,
             UserRepository userRepository,
             FileStorageService fileStorageService
     ) {
         this.documentRepository = documentRepository;
         this.documentShareRepository = documentShareRepository;
+        this.messageRepository = messageRepository;
         this.userRepository = userRepository;
         this.fileStorageService = fileStorageService;
     }
@@ -89,12 +94,14 @@ public class DocumentService {
         }
 
         String cleanMsg = message == null ? "" : message.trim();
-        return documentShareRepository.findByDocumentIdAndRecipientId(doc.getId(), recipient.getId())
+        DocumentShare savedShare = documentShareRepository.findByDocumentIdAndRecipientId(doc.getId(), recipient.getId())
                 .map(existing -> {
                     existing.setMessage(cleanMsg);
                     return documentShareRepository.save(existing);
                 })
                 .orElseGet(() -> documentShareRepository.save(new DocumentShare(doc, sender, recipient, cleanMsg)));
+        messageRepository.save(new Message(sender, recipient, cleanMsg, doc));
+        return savedShare;
     }
 
     @Transactional
@@ -116,6 +123,7 @@ public class DocumentService {
             throw new SecurityException("Bu belgeyi silme yetkiniz yok.");
         }
         String storedName = doc.getStoredFilename();
+        messageRepository.deleteByDocumentId(doc.getId());
         documentShareRepository.deleteByDocumentId(doc.getId());
         documentRepository.delete(doc);
         fileStorageService.deleteQuietly(storedName);

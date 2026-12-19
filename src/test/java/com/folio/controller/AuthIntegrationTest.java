@@ -3,6 +3,7 @@ package com.folio.controller;
 import com.folio.repository.DocumentRepository;
 import com.folio.repository.DocumentShareRepository;
 import com.folio.repository.GroupMemberRepository;
+import com.folio.repository.MessageRepository;
 import com.folio.repository.NoteLikeRepository;
 import com.folio.repository.NoteRepository;
 import com.folio.repository.NoteSaveRepository;
@@ -38,6 +39,9 @@ class AuthIntegrationTest {
     private MockMvc mockMvc;
 
     @Autowired
+    private MessageRepository messageRepository;
+
+    @Autowired
     private DocumentShareRepository documentShareRepository;
 
     @Autowired
@@ -66,6 +70,7 @@ class AuthIntegrationTest {
 
     @BeforeEach
     void setUp() {
+        messageRepository.deleteAll();
         documentShareRepository.deleteAll();
         documentRepository.deleteAll();
         noteLikeRepository.deleteAll();

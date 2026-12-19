@@ -366,6 +366,79 @@
 
     document.addEventListener('click', closeAllPopovers);
 
+    // 6. Chat '+' Attach File or Document Popover
+    const chatAttachBtn = document.getElementById('chat-attach-btn');
+    const chatAttachPopover = document.getElementById('chat-attach-popover');
+    const chatStepRoot = document.getElementById('chat-attach-step-root');
+    const chatStepDocs = document.getElementById('chat-attach-step-docs');
+    const chatUploadFileBtn = document.getElementById('chat-upload-file-btn');
+    const chatOpenDocsBtn = document.getElementById('chat-open-docs-btn');
+    const chatAttachBackBtn = document.getElementById('chat-attach-back-btn');
+    const chatFileInput = document.getElementById('chat-file-input');
+    const chatDocIdInput = document.getElementById('chat-doc-id');
+    const chatContentInput = document.getElementById('chat-content-input');
+
+    function resetChatAttachStep() {
+        if (chatStepRoot) chatStepRoot.hidden = false;
+        if (chatStepDocs) chatStepDocs.hidden = true;
+    }
+    function closeChatAttach() {
+        if (chatAttachPopover) chatAttachPopover.hidden = true;
+        if (chatAttachBtn) chatAttachBtn.setAttribute('aria-expanded', 'false');
+        resetChatAttachStep();
+    }
+    if (chatAttachBtn && chatAttachPopover) {
+        chatAttachBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const willOpen = chatAttachPopover.hidden;
+            resetChatAttachStep();
+            chatAttachPopover.hidden = !willOpen;
+            chatAttachBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        });
+        chatAttachPopover.addEventListener('click', (e) => e.stopPropagation());
+    }
+    if (chatOpenDocsBtn) {
+        chatOpenDocsBtn.addEventListener('click', () => {
+            if (chatStepRoot) chatStepRoot.hidden = true;
+            if (chatStepDocs) chatStepDocs.hidden = false;
+        });
+    }
+    if (chatAttachBackBtn) {
+        chatAttachBackBtn.addEventListener('click', resetChatAttachStep);
+    }
+    if (chatUploadFileBtn && chatFileInput) {
+        chatUploadFileBtn.addEventListener('click', () => {
+            closeChatAttach();
+            chatFileInput.click();
+        });
+        chatFileInput.addEventListener('change', () => {
+            if (chatFileInput.files && chatFileInput.files.length > 0) {
+                if (chatDocIdInput) chatDocIdInput.value = '';
+                if (chatAttachBtn) chatAttachBtn.classList.add('has-file');
+                if (chatContentInput) {
+                    chatContentInput.placeholder = 'Dosya seçildi: ' + chatFileInput.files[0].name + ' — Gönder\'e basabilirsin';
+                }
+            } else {
+                if (chatAttachBtn) chatAttachBtn.classList.remove('has-file');
+                if (chatContentInput) chatContentInput.placeholder = 'Mesaj yaz...';
+            }
+        });
+    }
+    document.querySelectorAll('.js-pick-chat-doc').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            if (chatFileInput) chatFileInput.value = '';
+            if (chatDocIdInput) chatDocIdInput.value = btn.getAttribute('data-id') || '';
+            if (chatAttachBtn) chatAttachBtn.classList.add('has-file');
+            if (chatContentInput) {
+                const label = btn.getAttribute('data-label') || 'Belge';
+                chatContentInput.placeholder = 'Belge seçildi: ' + label + ' — Gönder\'e basabilirsin';
+            }
+            closeChatAttach();
+        });
+    });
+
+    document.addEventListener('click', closeChatAttach);
+
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
             closeDrawer();
@@ -375,6 +448,7 @@
             closeDocUpload();
             closeDocShare();
             closeAllPopovers();
+            closeChatAttach();
         }
     });
 })();

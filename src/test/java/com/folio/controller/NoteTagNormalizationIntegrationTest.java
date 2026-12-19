@@ -4,6 +4,7 @@ import com.folio.model.Note;
 import com.folio.repository.DocumentRepository;
 import com.folio.repository.DocumentShareRepository;
 import com.folio.repository.GroupMemberRepository;
+import com.folio.repository.MessageRepository;
 import com.folio.repository.NoteLikeRepository;
 import com.folio.repository.NoteRepository;
 import com.folio.repository.NoteSaveRepository;
@@ -37,6 +38,9 @@ class NoteTagNormalizationIntegrationTest {
     private AuthService authService;
 
     @Autowired
+    private MessageRepository messageRepository;
+
+    @Autowired
     private DocumentShareRepository documentShareRepository;
 
     @Autowired
@@ -65,6 +69,7 @@ class NoteTagNormalizationIntegrationTest {
 
     @BeforeEach
     void setUp() {
+        messageRepository.deleteAll();
         documentShareRepository.deleteAll();
         documentRepository.deleteAll();
         noteLikeRepository.deleteAll();

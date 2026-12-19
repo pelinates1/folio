@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title th:text="${sectionTitle} + ' - FOLİO'">FOLİO</title>
-    <link rel="stylesheet" th:href="@{/css/style.css(v=21)}">
+    <link rel="stylesheet" th:href="@{/css/style.css(v=26)}">
 </head>
 <body class="app-body">
 <!-- X-Style Top Header -->
@@ -65,6 +65,10 @@
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
             <span>Belgelerim</span>
         </a>
+        <a href="/dashboard?tab=messages" class="x-drawer-item" th:classappend="${activeTab == 'messages'} ? ' active'">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span>Mesajlar</span>
+        </a>
         <a href="/dashboard?tab=private" class="x-drawer-item" th:classappend="${activeTab == 'private'} ? ' active'">
             <span class="nav-dot dot-red"></span>
             <span>Kişisel</span>
@@ -121,12 +125,12 @@
 </aside>
 
 <!-- Full-Screen Main Content -->
-<main class="x-main">
+<main class="x-main" th:classappend="${activeTab == 'messages'} ? ' x-main-messages'">
     <div class="alert alert-error" th:if="${flashError}" th:text="${flashError}">Hata</div>
     <div class="alert alert-success" th:if="${flashSuccess}" th:text="${flashSuccess}">Başarılı</div>
 
     <!-- Search Bar + Separate Filter & Sort Popovers on the Right -->
-    <div class="x-search-action-row" th:if="${activeTab != 'groups' and activeTab != 'requests'}">
+    <div class="x-search-action-row" th:if="${activeTab != 'groups' and activeTab != 'requests' and activeTab != 'messages'}">
         <form action="/dashboard" method="get" class="feed-search-bar feed-search-purple">
             <input type="hidden" name="tab" th:value="${activeTab}">
             <input type="hidden" name="cat" th:value="${activeCategory}" th:if="${activeCategory != ''}">
@@ -373,8 +377,144 @@
         </div>
     </section>
 
+    <!-- Messages Section (Direct Chat + Sent/Received Documents) -->
+    <section th:if="${activeTab == 'messages'}" class="messages-section">
+        <div class="messages-layout">
+            <aside class="chat-sidebar">
+                <form action="/dashboard" method="get" class="chat-new-form">
+                    <input type="hidden" name="tab" value="messages">
+                    <input type="text" name="peer" list="chat-recipients-list" placeholder="@kullanıcıadı ile sohbet aç..." required>
+                    <datalist id="chat-recipients-list">
+                        <option th:each="u : ${availableRecipients}" th:value="${u.username}" th:text="${u.displayName} + ' (@' + ${u.username} + ')'"></option>
+                    </datalist>
+                    <button type="submit" class="btn btn-primary btn-sm btn-pill">Aç</button>
+                </form>
+
+                <div class="chat-conv-list" th:if="${conversations != null and !conversations.isEmpty()}">
+                    <a th:each="conv : ${conversations}"
+                       th:href="@{/dashboard(tab='messages', peer=${conv.peer.username})}"
+                       class="chat-conv-item"
+                       th:classappend="${selectedPeer != null and selectedPeer.id == conv.peer.id} ? ' is-active'">
+                        <span class="avatar-circle avatar-xs" th:text="${conv.peer.displayInitial}">U</span>
+                        <div class="chat-conv-meta">
+                            <div class="chat-conv-top">
+                                <strong th:text="${conv.peer.displayName}">Kullanıcı</strong>
+                                <small th:text="${convTimeByPeerId[conv.peer.id]}">12:30</small>
+                            </div>
+                            <span class="chat-conv-preview"
+                                  th:text="${conv.lastMessage.document != null} ? ('Belge: ' + ${conv.lastMessage.document.title}) : (${conv.lastMessage.attachmentName != null} ? ('Dosya: ' + ${conv.lastMessage.attachmentName}) : ${conv.lastMessage.content})">Son mesaj</span>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="chat-sidebar-empty" th:if="${conversations == null or conversations.isEmpty()}">
+                    <p>Henüz sohbet yok. Yukarıdan bir kullanıcı adı seçerek mesajlaşmaya veya belge göndermeye başlayabilirsin.</p>
+                </div>
+            </aside>
+
+            <div class="chat-thread">
+                <th:block th:if="${selectedPeer != null}">
+                    <div class="chat-thread-head">
+                        <a th:href="@{'/users/' + ${selectedPeer.username}}" class="person-link">
+                            <span class="avatar-circle avatar-xs" th:text="${selectedPeer.displayInitial}">U</span>
+                            <div class="post-author-meta">
+                                <strong th:text="${selectedPeer.displayName}">Kullanıcı</strong>
+                                <small th:text="'@' + ${selectedPeer.username}">@kullanici</small>
+                            </div>
+                        </a>
+                    </div>
+
+                    <div class="chat-messages-body">
+                        <div class="chat-empty-thread" th:if="${chatMessages == null or chatMessages.isEmpty()}">
+                            <p th:text="'@' + ${selectedPeer.username} + ' ile sohbet başlat.'">Sohbet başlat.</p>
+                        </div>
+
+                        <div th:each="msg : ${chatMessages}"
+                             class="chat-bubble-row"
+                             th:classappend="${msg.sender.id == currentUserId} ? ' is-mine' : ' is-peer'">
+                            <div class="chat-bubble">
+                                <a th:if="${msg.document != null}"
+                                   th:href="@{'/documents/' + ${msg.document.id} + '/download'}"
+                                   class="chat-doc-card">
+                                    <span class="chat-doc-ext" th:text="${docExtByDocId[msg.document.id]}">PDF</span>
+                                    <div class="chat-doc-info">
+                                        <strong th:text="${msg.document.title}">Belge Adı</strong>
+                                        <small th:text="${msg.document.originalFilename} + ' · ' + ${docSizeByDocId[msg.document.id]}">dosya.pdf</small>
+                                    </div>
+                                    <span class="chat-doc-dl">İndir</span>
+                                </a>
+                                <a th:if="${msg.attachmentStoredName != null}"
+                                   th:href="@{'/messages/' + ${msg.id} + '/attachment'}"
+                                   class="chat-doc-card">
+                                    <span class="chat-doc-ext" th:text="${msgExtById[msg.id]}">PDF</span>
+                                    <div class="chat-doc-info">
+                                        <strong th:text="${msg.attachmentName}">dosya.pdf</strong>
+                                        <small th:text="${msgSizeById[msg.id]}">24 KB</small>
+                                    </div>
+                                    <span class="chat-doc-dl">İndir</span>
+                                </a>
+                                <p class="chat-bubble-text" th:if="${msg.content != null and !msg.content.isBlank()}" th:text="${msg.content}">Mesaj</p>
+                                <span class="chat-bubble-time" th:text="${msgTimeById[msg.id]}">12:30</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form th:action="@{/messages}" method="post" enctype="multipart/form-data" class="chat-composer">
+                        <input type="hidden" name="recipientUsername" th:value="${selectedPeer.username}">
+                        <input type="hidden" name="documentId" id="chat-doc-id" value="">
+                        <input type="file" name="file" id="chat-file-input" accept=".pdf,.txt,.md,.doc,.docx,.png,.jpg,.jpeg,.webp" hidden>
+
+                        <div class="chat-composer-row">
+                            <div class="chat-attach-wrap">
+                                <button type="button" id="chat-attach-btn" class="chat-attach-btn" aria-label="Dosya veya belge ekle" aria-expanded="false" title="Dosya veya belge ekle">+</button>
+                                <div id="chat-attach-popover" class="chat-attach-popover" hidden>
+                                    <div id="chat-attach-step-root">
+                                        <button type="button" id="chat-upload-file-btn" class="chat-attach-computer-btn">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                                            <span>Bilgisayardan Yükle</span>
+                                        </button>
+                                        <button type="button" id="chat-open-docs-btn" class="chat-attach-computer-btn">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                                            <span>Belgelerimden Seç</span>
+                                        </button>
+                                    </div>
+                                    <div id="chat-attach-step-docs" hidden>
+                                        <div class="chat-attach-head chat-attach-head-row">
+                                            <button type="button" id="chat-attach-back-btn" class="chat-attach-back-btn" aria-label="Geri dön">
+                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+                                            </button>
+                                            <span>Belgelerim</span>
+                                        </div>
+                                        <div class="chat-attach-list" th:if="${myDocuments != null and !myDocuments.isEmpty()}">
+                                            <button type="button" class="chat-attach-option js-pick-chat-doc"
+                                                    th:each="doc : ${myDocuments}"
+                                                    th:attr="data-id=${doc.id},data-label=${doc.title}">
+                                                <strong th:text="${doc.title}">Belge Adı</strong>
+                                                <small th:text="${doc.originalFilename}">dosya.pdf</small>
+                                            </button>
+                                        </div>
+                                        <div class="chat-attach-empty" th:if="${myDocuments == null or myDocuments.isEmpty()}">
+                                            Henüz yüklediğin bir belge yok.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <input type="text" name="content" id="chat-content-input" class="chat-input" placeholder="Mesaj yaz..." maxlength="1000">
+                            <button type="submit" class="btn btn-primary btn-pill btn-sm">Gönder</button>
+                        </div>
+                    </form>
+                </th:block>
+
+                <div class="chat-no-selection" th:if="${selectedPeer == null}">
+                    <h2>Mesajlar</h2>
+                    <p>Gönderdiğin veya sana gelen belgeler ve sohbetler burada görünür. Sol taraftan bir kişi seçerek hemen konuşmaya başla.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <!-- Notes Feed (Discover / Following / Saved / My Notes / Private / Group / Public / Archive) -->
-    <section th:if="${activeTab != 'groups' and activeTab != 'requests' and activeTab != 'people' and activeTab != 'documents'}" class="feed-list">
+    <section th:if="${activeTab != 'groups' and activeTab != 'requests' and activeTab != 'people' and activeTab != 'documents' and activeTab != 'messages'}" class="feed-list">
         <article class="note-post note-post-vibrant" th:each="note : ${notes}">
             <div class="note-post-head">
                 <a th:href="@{'/users/' + ${note.owner.username}}" class="person-link">
@@ -696,6 +836,6 @@
     </form>
 </section>
 
-<script th:src="@{/js/app-ui.js(v=13)}" defer></script>
+<script th:src="@{/js/app-ui.js(v=16)}" defer></script>
 </body>
 </html>
