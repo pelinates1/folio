@@ -17,3 +17,4 @@ FOLİO projesini geliştirirken adım adım kullandığım prompt notları:
 - [13 - Çalışma Grupları Yenilemesi](13-calisma-gruplari-yenilemesi.md)
 - [14 - Profilim ve Ayarlar Sayfalarının Ayrılması](14-profilim-ve-ayarlar-ayrimi.md)
 - [15 - Ayarlar Sayfası Doğrulamaları ve Sadeleştirme](15-ayarlar-dogrulama-ve-sadelestirme.md)
+- [16 - Ana Sayfa ve Sabit Su Dalgası Alt Barı](16-ana-sayfa-alt-bari.md)

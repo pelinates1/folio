@@ -2503,6 +2503,14 @@ input::-ms-clear {
     color: var(--primary-dark);
 }
 
+.doc-shared-with {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+}
+
 /* Messages / Direct Chat UI */
 .x-main-messages {
     padding-top: 14px;
@@ -2776,6 +2784,17 @@ input::-ms-clear {
     background: #faf7ff;
 }
 
+.chat-doc-select {
+    width: 100%;
+    border: 1.5px solid #d8c8ff;
+    border-radius: 10px;
+    padding: 7px 10px;
+    font-family: inherit;
+    font-size: 0.84rem;
+    background: #ffffff;
+    color: var(--text);
+}
+
 .chat-composer-row {
     display: flex;
     align-items: center;
@@ -2808,12 +2827,6 @@ input::-ms-clear {
     border-color: var(--primary);
 }
 
-.chat-attach-btn.has-file {
-    background: var(--primary);
-    border-color: var(--primary);
-    color: #ffffff;
-}
-
 .chat-attach-popover {
     position: absolute;
     bottom: calc(100% + 10px);
@@ -2828,31 +2841,6 @@ input::-ms-clear {
     z-index: 30;
 }
 
-.chat-attach-computer-btn {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 12px 14px;
-    border: none;
-    border-bottom: 1px solid #f1ebff;
-    background: #ffffff;
-    color: var(--primary-dark);
-    font-family: inherit;
-    font-size: 0.88rem;
-    font-weight: 700;
-    cursor: pointer;
-    text-align: left;
-}
-
-.chat-attach-computer-btn:hover {
-    background: #f5f0ff;
-}
-
-.chat-attach-computer-btn:last-child {
-    border-bottom: none;
-}
-
 .chat-attach-head {
     padding: 10px 14px;
     font-size: 0.82rem;
@@ -2860,22 +2848,6 @@ input::-ms-clear {
     color: var(--primary-dark);
     border-bottom: 1px solid #f1ebff;
     background: #faf7ff;
-}
-
-.chat-attach-head-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.chat-attach-back-btn {
-    background: none;
-    border: none;
-    color: var(--primary);
-    display: inline-flex;
-    align-items: center;
-    cursor: pointer;
-    padding: 0;
 }
 
 .chat-attach-list {
@@ -2917,33 +2889,59 @@ input::-ms-clear {
     color: var(--muted);
 }
 
-.chat-input {
-    flex: 1;
-    border: 1.5px solid #d8c8ff;
-    border-radius: 999px;
-    padding: 9px 14px;
-    font-family: inherit;
-    font-size: 0.92rem;
-    outline: none;
-    background: #ffffff;
-}
-
-.chat-input:focus {
+.chat-attach-btn.has-file {
+    background: var(--primary);
     border-color: var(--primary);
+    color: #ffffff;
 }
 
-@media (max-width: 820px) {
-    .messages-layout {
-        grid-template-columns: 1fr;
-        max-height: none;
-    }
+.chat-attach-computer-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border: none;
+    border-bottom: 1px solid #f1ebff;
+    background: #ffffff;
+    color: var(--primary-dark);
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: left;
+}
+
+.chat-attach-computer-btn:hover {
+    background: #f5f0ff;
+}
+
+.chat-attach-computer-btn:last-child {
+    border-bottom: none;
+}
+
+.chat-attach-head-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.chat-attach-back-btn {
+    background: none;
+    border: none;
+    color: var(--primary);
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 0;
+}
+
+.chat-attach-back-btn:hover {
+    text-decoration: underline;
 }
 
 /* Study Group Multi-Member Picker */
-.groups-grid {
-    align-items: start;
-}
-
 .group-members-bar {
     display: flex;
     align-items: center;
@@ -2969,8 +2967,7 @@ input::-ms-clear {
 }
 
 .add-member-panel[hidden],
-.member-picker-item[hidden],
-.inline-panel-error[hidden] {
+.member-picker-item[hidden] {
     display: none;
 }
 
@@ -3005,6 +3002,217 @@ input::-ms-clear {
 .add-member-close-btn:hover {
     background: #efe8ff;
     color: var(--text);
+}
+
+.groups-grid {
+    align-items: start;
+}
+
+.inline-panel-error {
+    margin: 4px 0 0;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+    font-size: 0.84rem;
+    font-weight: 600;
+}
+
+.inline-panel-error[hidden] {
+    display: none;
+}
+
+/* Fixed Water-Wave Dark Indigo & Lavender Bottom Navigation Bar */
+.x-main-has-dock {
+    padding-bottom: 118px;
+}
+
+.folio-wave-dock {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 45;
+    height: 76px;
+    background: #1e1b4b;
+    border-top: 1.5px solid rgba(167, 139, 250, 0.34);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    align-items: center;
+    box-shadow: 0 -10px 30px rgba(30, 27, 75, 0.24);
+}
+
+.wave-dock-crest {
+    position: absolute;
+    top: -26px;
+    left: 0;
+    width: 33.3333%;
+    height: 28px;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+    transition: transform 0.34s cubic-bezier(0.34, 1.35, 0.64, 1);
+}
+
+.wave-dock-crest svg {
+    width: 176px;
+    height: 28px;
+    display: block;
+    filter: drop-shadow(0 -5px 12px rgba(167, 139, 250, 0.28));
+}
+
+.wave-dock-tab {
+    position: relative;
+    z-index: 2;
+    height: 100%;
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    color: #a5a1c2;
+    font-weight: 700;
+    font-size: 0.88rem;
+    transition: color 0.2s ease;
+}
+
+.wave-dock-tab:hover {
+    color: #e9d5ff;
+}
+
+.wave-dock-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.3s cubic-bezier(0.34, 1.45, 0.64, 1),
+                background 0.2s ease,
+                color 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.wave-dock-label {
+    transition: transform 0.24s ease, color 0.2s ease;
+    white-space: nowrap;
+}
+
+.wave-dock-tab.is-active {
+    color: #ffffff;
+}
+
+.wave-dock-tab.is-active .wave-dock-icon {
+    transform: translateY(-21px) scale(1.14);
+    background: linear-gradient(135deg, #c4b5fd 0%, #8b5cf6 100%);
+    color: #1e1b4b;
+    box-shadow: 0 8px 22px rgba(167, 139, 250, 0.60), 0 0 0 4px #1e1b4b;
+}
+
+.wave-dock-tab.is-active .wave-dock-label {
+    transform: translateY(-6px);
+    color: #f3e8ff;
+}
+
+/* Profilim Dark-Indigo Water Wave Cover Banner */
+.profile-hero-card {
+    padding: 0;
+    overflow: hidden;
+}
+
+.profile-wave-cover {
+    height: 122px;
+    background: linear-gradient(125deg, #1e1b4b 0%, #4c1d95 55%, #7c3aed 100%);
+    position: relative;
+}
+
+.profile-wave-cover svg {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 34px;
+    display: block;
+}
+
+.profile-hero-body {
+    padding: 0 26px 24px;
+    align-items: flex-start;
+}
+
+.profile-hero-left {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+}
+
+.profile-hero-avatar {
+    width: 92px;
+    height: 92px;
+    margin-top: -46px;
+    position: relative;
+    z-index: 2;
+    font-size: 2rem;
+    border: 4px solid #ffffff;
+    box-shadow: 0 8px 22px rgba(30, 27, 75, 0.22);
+    flex-shrink: 0;
+}
+
+.profile-hero-meta {
+    padding-top: 10px;
+}
+
+.profile-hero-meta h1 {
+    font-size: 1.32rem;
+    line-height: 1.25;
+    margin-bottom: 2px;
+}
+
+.profile-hero-handle {
+    font-size: 0.9rem;
+    color: var(--muted);
+}
+
+.profile-hero-stats {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 8px;
+    font-size: 0.88rem;
+    color: var(--muted);
+}
+
+.profile-hero-stats strong {
+    color: var(--text);
+    font-weight: 800;
+}
+
+.profile-stat-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 999px;
+    background: #c4b5fd;
+    display: inline-block;
+}
+
+.profile-hero-body .user-profile-actions {
+    padding-top: 14px;
+}
+
+@media (max-width: 640px) {
+    .folio-wave-dock {
+        height: 70px;
+    }
+
+    .wave-dock-crest svg {
+        width: 132px;
+    }
+
+    .wave-dock-tab {
+        font-size: 0.75rem;
+    }
 }
 
 .member-picker-list {
@@ -3071,73 +3279,15 @@ input::-ms-clear {
     color: var(--muted);
 }
 
-.inline-panel-error {
-    margin: 4px 0 0;
-    padding: 8px 12px;
-    border-radius: 10px;
-    background: #fef2f2;
-    border: 1px solid #fecaca;
-    color: #b91c1c;
-    font-size: 0.84rem;
-    font-weight: 600;
-}
-
-/* Profile 2-Tab Switcher (Notlar / Belgeler) & 3-Dot Delete Menu */
-.profile-section-tabs {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    border-bottom: 1.5px solid #e7dffe;
-    margin-bottom: 16px;
-}
-
-.profile-tab-btn {
-    background: none;
-    border: none;
-    border-bottom: 3px solid transparent;
-    padding: 12px 10px;
-    font-family: inherit;
-    font-size: 0.95rem;
+.member-multi-details summary {
+    font-size: 0.82rem;
     font-weight: 700;
-    color: var(--muted);
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
-}
-
-.profile-tab-btn:hover {
-    color: var(--primary-dark);
-    background: #faf7ff;
-}
-
-.profile-tab-btn.is-active {
     color: var(--primary);
-    border-bottom-color: var(--primary);
+    cursor: pointer;
+    user-select: none;
 }
 
-.profile-tab-count {
-    font-size: 0.78rem;
-    font-weight: 700;
-    padding: 2px 8px;
-    border-radius: 999px;
-    background: #efe8ff;
-    color: var(--primary-dark);
-}
-
-.profile-tab-btn.is-active .profile-tab-count {
-    background: var(--primary);
-    color: #ffffff;
-}
-
-.user-profile-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-}
-
+/* Profile Card 3-Dot Menu */
 .card-dots-wrap {
     position: relative;
 }
@@ -3193,6 +3343,90 @@ input::-ms-clear {
 
 .card-dots-danger:hover {
     background: #fef2f2;
+}
+
+.chat-input {
+    flex: 1;
+    border: 1.5px solid #d8c8ff;
+    border-radius: 999px;
+    padding: 9px 14px;
+    font-family: inherit;
+    font-size: 0.92rem;
+    outline: none;
+    background: #ffffff;
+}
+
+.chat-input:focus {
+    border-color: var(--primary);
+}
+
+@media (max-width: 820px) {
+    .messages-layout {
+        grid-template-columns: 1fr;
+        max-height: none;
+    }
+}
+
+/* Profile 2-Tab Switcher (Notlar / Belgeler) */
+.profile-section-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-bottom: 1.5px solid #e7dffe;
+    margin-bottom: 16px;
+}
+
+.profile-tab-btn {
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    padding: 12px 10px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.profile-tab-btn:hover {
+    color: var(--primary-dark);
+    background: #faf7ff;
+}
+
+.profile-tab-btn.is-active {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+}
+
+.profile-tab-count {
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #efe8ff;
+    color: var(--primary-dark);
+}
+
+.profile-tab-btn.is-active .profile-tab-count {
+    background: var(--primary);
+    color: #ffffff;
+}
+
+.profile-tab-toolbar {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 12px;
+}
+
+.user-profile-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
 }
 
 @media (max-width: 740px) {

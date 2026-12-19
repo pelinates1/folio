@@ -1,6 +1,7 @@
 package com.folio.controller;
 
 import com.folio.model.Document;
+import com.folio.model.DocumentShare;
 import com.folio.model.FollowStatus;
 import com.folio.model.GroupMember;
 import com.folio.model.Message;
@@ -172,18 +173,32 @@ public class DashboardController {
             model.addAttribute("availableCategories", List.of());
         } else if ("documents".equals(activeTab)) {
             List<Document> myDocs = documentService.getMyDocuments(currentUser, trimmedQuery);
+            List<DocumentShare> receivedDocs = documentService.getReceivedDocuments(currentUser, trimmedQuery);
+            Map<Long, List<DocumentShare>> sharesByDocId = new HashMap<>();
             Map<Long, String> docDates = new HashMap<>();
             Map<Long, String> docExts = new HashMap<>();
             Map<Long, String> docSizes = new HashMap<>();
+
             for (Document d : myDocs) {
+                sharesByDocId.put(d.getId(), documentService.getSharesForDocument(d.getId()));
                 docDates.put(d.getId(), d.getCreatedAt() != null ? DATE_FORMATTER.format(d.getCreatedAt()) : "");
                 docExts.put(d.getId(), extractExt(d.getOriginalFilename()));
                 docSizes.put(d.getId(), formatSize(d.getFileSize()));
             }
+            for (DocumentShare s : receivedDocs) {
+                Document d = s.getDocument();
+                docDates.putIfAbsent(d.getId(), s.getSharedAt() != null ? DATE_FORMATTER.format(s.getSharedAt()) : "");
+                docExts.putIfAbsent(d.getId(), extractExt(d.getOriginalFilename()));
+                docSizes.putIfAbsent(d.getId(), formatSize(d.getFileSize()));
+            }
+
             List<User> recipients = userRepository.findAll().stream()
                     .filter(u -> !Objects.equals(u.getId(), currentUser.getId()))
                     .toList();
+
             model.addAttribute("myDocuments", myDocs);
+            model.addAttribute("receivedDocuments", receivedDocs);
+            model.addAttribute("sharesByDocId", sharesByDocId);
             model.addAttribute("docDateByDocId", docDates);
             model.addAttribute("docExtByDocId", docExts);
             model.addAttribute("docSizeByDocId", docSizes);
@@ -397,7 +412,7 @@ public class DashboardController {
             case "groups" -> "Çalışma Grupları";
             case "archive" -> "Arşiv";
             case "requests" -> "Takip İstekleri";
-            default -> "Keşfet";
+            default -> "Ana Sayfa";
         };
     }
 

@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title th:text="${sectionTitle} + ' - FOLİO'">FOLİO</title>
-    <link rel="stylesheet" th:href="@{/css/style.css(v=31)}">
+    <link rel="stylesheet" th:href="@{/css/style.css(v=34)}">
 </head>
 <body class="app-body">
 <!-- X-Style Top Header -->
@@ -19,13 +19,6 @@
 
         <div class="x-header-spacer" aria-hidden="true"></div>
     </div>
-
-    <!-- 3 Main Feed Tabs (Discover / Following / People) -->
-    <nav class="x-top-tabs x-top-tabs-3" th:if="${activeTab == 'discover' or activeTab == 'following' or activeTab == 'people'}" aria-label="Akış sekmeleri">
-        <a href="/dashboard?tab=discover" class="x-tab" th:classappend="${activeTab == 'discover'} ? ' active'">Keşfet</a>
-        <a href="/dashboard?tab=following" class="x-tab" th:classappend="${activeTab == 'following'} ? ' active'">Takip Edilenler</a>
-        <a href="/dashboard?tab=people" class="x-tab" th:classappend="${activeTab == 'people'} ? ' active'">Takip Edebileceğin Kişiler</a>
-    </nav>
 
     <!-- Section Header Strip for Drawer Views -->
     <div class="x-section-strip" th:unless="${activeTab == 'discover' or activeTab == 'following' or activeTab == 'people'}">
@@ -54,8 +47,8 @@
 
     <nav class="x-drawer-nav" aria-label="Ana menü">
         <a href="/dashboard?tab=discover" class="x-drawer-item" th:classappend="${activeTab == 'discover'} ? ' active'">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <span>Keşfet</span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <span>Ana Sayfa</span>
         </a>
         <a href="/dashboard?tab=all" class="x-drawer-item" th:classappend="${activeTab == 'all'} ? ' active'">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
@@ -129,7 +122,7 @@
 </aside>
 
 <!-- Full-Screen Main Content -->
-<main class="x-main" th:classappend="${activeTab == 'messages'} ? ' x-main-messages'">
+<main class="x-main" th:classappend="${activeTab == 'messages'} ? ' x-main-messages' : (${activeTab == 'discover' or activeTab == 'following' or activeTab == 'people'} ? ' x-main-has-dock' : '')">
     <div class="alert alert-error" th:if="${flashError}" th:text="${flashError}">Hata</div>
     <div class="alert alert-success" th:if="${flashSuccess}" th:text="${flashSuccess}">Başarılı</div>
 
@@ -296,7 +289,8 @@
     <!-- Study Groups Tab -->
     <section th:if="${activeTab == 'groups'}" class="groups-section" th:attr="data-current-username=${username}">
         <div class="groups-grid" th:if="${filteredGroups != null and !filteredGroups.isEmpty()}">
-            <article class="panel-card" th:each="grp : ${filteredGroups}" th:attr="data-group-name=${grp.name}">
+            <article class="panel-card" th:each="grp : ${filteredGroups}"
+                     th:attr="data-group-name=${grp.name}">
                 <div class="group-card-head">
                     <div>
                         <h3 th:text="${grp.name}">Grup</h3>
@@ -566,7 +560,7 @@
         </div>
     </section>
 
-    <!-- Notes Feed (Discover / Following / Saved / My Notes / Private / Group / Public / Archive) -->
+    <!-- Notes Feed (Discover / Following / Saved / Liked / My Notes / Private / Group / Public / Archive) -->
     <section th:if="${activeTab != 'groups' and activeTab != 'requests' and activeTab != 'people' and activeTab != 'documents' and activeTab != 'messages'}" class="feed-list">
         <article class="note-post note-post-vibrant" th:each="note : ${notes}">
             <div class="note-post-head">
@@ -662,6 +656,38 @@
     </section>
 </main>
 
+<!-- Fixed Water-Wave Dark Indigo Bottom Navigation Bar (Main Feed Views) -->
+<nav class="folio-wave-dock"
+     th:if="${activeTab == 'discover' or activeTab == 'following' or activeTab == 'people'}"
+     aria-label="Ana gezinme">
+    <div class="wave-dock-crest"
+         th:style="${activeTab == 'following'} ? 'transform: translateX(100%)' : (${activeTab == 'people'} ? 'transform: translateX(200%)' : 'transform: translateX(0%)')"
+         aria-hidden="true">
+        <svg viewBox="0 0 176 28" preserveAspectRatio="none">
+            <path d="M0,28 C40,28 52,2 88,2 C124,2 136,28 176,28 Z" fill="#1e1b4b" stroke="rgba(167,139,250,0.45)" stroke-width="1.5"/>
+            <rect x="0" y="25.5" width="176" height="4" fill="#1e1b4b"/>
+        </svg>
+    </div>
+    <a href="/dashboard?tab=discover" class="wave-dock-tab" th:classappend="${activeTab == 'discover'} ? ' is-active'">
+        <span class="wave-dock-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        </span>
+        <span class="wave-dock-label">Ana Sayfa</span>
+    </a>
+    <a href="/dashboard?tab=following" class="wave-dock-tab" th:classappend="${activeTab == 'following'} ? ' is-active'">
+        <span class="wave-dock-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg>
+        </span>
+        <span class="wave-dock-label">Takip Edilenler</span>
+    </a>
+    <a href="/dashboard?tab=people" class="wave-dock-tab" th:classappend="${activeTab == 'people'} ? ' is-active'">
+        <span class="wave-dock-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+        </span>
+        <span class="wave-dock-label">Takip Edebileceğin Kişiler</span>
+    </a>
+</nav>
+
 <!-- Floating "+" Compose Button (Notes & Study Groups) -->
 <button type="button" id="open-compose-btn" class="fab-compose"
         th:if="${activeTab == 'all' or activeTab == 'private' or activeTab == 'group' or activeTab == 'public'}"
@@ -755,7 +781,7 @@
         <div class="compose-row">
             <div class="form-group">
                 <label for="noteTags">Etiketler</label>
-                <input id="noteTags" name="tags" type="text" class="form-control" placeholder="#ders #ozet" required>
+                <input id="noteTags" name="tags" type="text" class="form-control" placeholder="Örn: ders, ozet" required>
             </div>
             <div class="form-group">
                 <label for="noteAttachment">Belge Eki</label>
@@ -853,47 +879,50 @@
     </div>
 </div>
 
-<!-- Upload Document Modal -->
+<!-- Upload Document Modal (Belgelerim) -->
 <div id="doc-upload-backdrop" class="x-drawer-backdrop"></div>
 <section id="doc-upload-modal" class="compose-modal" aria-hidden="true" role="dialog" aria-labelledby="doc-upload-title">
     <div class="compose-head">
         <h2 id="doc-upload-title">Yeni Belge Yükle</h2>
         <button type="button" id="close-doc-upload-btn" class="x-drawer-close" aria-label="Kapat">&times;</button>
     </div>
+
     <form th:action="@{/documents}" method="post" enctype="multipart/form-data" class="compose-form js-create-note-form">
         <div class="form-group">
             <label for="docTitle">Belge Adı</label>
-            <input id="docTitle" name="title" type="text" class="form-control" maxlength="150" placeholder="Örn: Öğrenci Belgesi, Java Sertifikası" required>
+            <input id="docTitle" name="title" type="text" class="form-control" placeholder="Örn: Öğrenci Belgesi, Java Sertifikası" maxlength="150" required>
         </div>
 
-        <div class="form-grid-2">
+        <div class="compose-row">
             <div class="form-group">
                 <label for="docCategory">Belge Türü</label>
                 <select id="docCategory" name="category" class="form-control" required>
+                    <option value="" selected disabled>Seçiniz...</option>
                     <option value="Öğrenci Belgesi">Öğrenci Belgesi</option>
                     <option value="Sertifika">Sertifika</option>
-                    <option value="İş / Staj Belgesi">İş / Staj Belgesi</option>
-                    <option value="Burs Belgesi">Burs Belgesi</option>
+                    <option value="İş / Staj">İş / Staj</option>
+                    <option value="Burs">Burs</option>
                     <option value="Resmi Belge">Resmi Belge</option>
+                    <option value="Diğer">Diğer</option>
                 </select>
             </div>
             <div class="form-group">
                 <label for="docVisibility">Paylaşım Durumu</label>
                 <select id="docVisibility" name="visibility" class="form-control" required>
-                    <option value="PRIVATE">Kişisel (Sadece ben ve gönderdiklerim)</option>
-                    <option value="PUBLIC">Herkese Açık (Profilde paylaş)</option>
+                    <option value="PRIVATE" selected>Kişisel (Sadece Ben)</option>
+                    <option value="PUBLIC">Herkese Açık (Profilimde Görünsün)</option>
                 </select>
             </div>
         </div>
 
         <div class="form-group">
-            <label for="docDesc">Açıklama (İsteğe bağlı)</label>
-            <input id="docDesc" name="description" type="text" class="form-control" maxlength="300" placeholder="Belge hakkında kısa not">
+            <label for="docDescription">Kısa Açıklama (İsteğe bağlı)</label>
+            <textarea id="docDescription" name="description" rows="3" class="form-control compose-textarea" maxlength="400" placeholder="Belge hakkında kısa not..."></textarea>
         </div>
 
         <div class="form-group">
-            <label for="docFile">Belge Dosyası (PDF, DOC, PNG, JPG, TXT)</label>
-            <input id="docFile" name="file" type="file" class="file-input" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.webp,.txt,.md" required>
+            <label for="docFile">Belge Dosyası</label>
+            <input id="docFile" name="file" type="file" accept=".pdf,.docx,.txt,.md,.png,.jpg,.jpeg" class="file-input" required>
         </div>
 
         <button type="submit" class="btn btn-primary btn-pill btn-full">Belgeyi Yükle</button>
@@ -904,18 +933,18 @@
 <div id="doc-share-backdrop" class="x-drawer-backdrop"></div>
 <section id="doc-share-modal" class="compose-modal" aria-hidden="true" role="dialog" aria-labelledby="doc-share-title">
     <div class="compose-head">
-        <h2 id="doc-share-title">Belgeyi Kullanıcıya Gönder</h2>
+        <h2 id="doc-share-title">Belgeyi Gönder</h2>
         <button type="button" id="close-doc-share-btn" class="x-drawer-close" aria-label="Kapat">&times;</button>
     </div>
+
     <form id="doc-share-form" method="post" class="compose-form">
         <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
-        <p id="doc-share-subtitle" class="muted-sm"></p>
+        <p id="doc-share-subtitle" class="muted-sm" style="margin-bottom: 12px;"></p>
 
         <div class="form-group">
             <label for="shareRecipient">Alıcı Kullanıcı Adı</label>
-            <input id="shareRecipient" name="recipientUsername" type="text" list="folio-recipients-list"
-                   class="form-control" placeholder="@kullaniciadi" required>
-            <datalist id="folio-recipients-list">
+            <input id="shareRecipient" name="recipientUsername" type="text" list="folio-users-datalist" class="form-control" placeholder="@kullanıcıadı" required>
+            <datalist id="folio-users-datalist">
                 <option th:each="u : ${availableRecipients}" th:value="${u.username}" th:label="${u.displayName}"></option>
             </datalist>
         </div>
@@ -929,6 +958,6 @@
     </form>
 </section>
 
-<script th:src="@{/js/app-ui.js(v=21)}" defer></script>
+<script th:src="@{/js/app-ui.js(v=24)}" defer></script>
 </body>
 </html>
