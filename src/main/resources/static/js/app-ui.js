@@ -236,6 +236,127 @@
     if (closeDocUploadBtn) closeDocUploadBtn.addEventListener('click', closeDocUpload);
     if (docUploadBackdrop) docUploadBackdrop.addEventListener('click', closeDocUpload);
 
+    // 2f. Create Study Group Modal
+    const openGroupBtn = document.getElementById('open-group-modal-btn');
+    const closeGroupBtn = document.getElementById('close-group-modal-btn');
+    const groupModal = document.getElementById('group-create-modal');
+    const groupBackdrop = document.getElementById('group-create-backdrop');
+
+    function openGroupModal() {
+        if (!groupModal || !groupBackdrop) return;
+        groupModal.classList.add('is-open');
+        groupBackdrop.classList.add('is-open');
+        groupModal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+    }
+    function closeGroupModal() {
+        if (!groupModal || !groupBackdrop) return;
+        groupModal.classList.remove('is-open');
+        groupBackdrop.classList.remove('is-open');
+        groupModal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+    }
+    if (openGroupBtn) openGroupBtn.addEventListener('click', openGroupModal);
+    if (closeGroupBtn) closeGroupBtn.addEventListener('click', closeGroupModal);
+    if (groupBackdrop) groupBackdrop.addEventListener('click', closeGroupModal);
+
+    // 2g. Live Member Search & Toggleable "Üye Ekle" Panel in Study Groups
+    document.querySelectorAll('.js-toggle-add-member').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const card = btn.closest('.panel-card') || btn.parentElement;
+            const panel = card ? card.querySelector('.add-member-panel') : null;
+            if (!panel) return;
+            const willOpen = panel.hidden;
+            panel.hidden = !willOpen;
+            btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+            if (willOpen) {
+                const input = panel.querySelector('.js-member-filter-input');
+                if (input) input.focus();
+            }
+        });
+    });
+
+    document.querySelectorAll('.js-close-add-member').forEach((closeBtn) => {
+        closeBtn.addEventListener('click', () => {
+            const card = closeBtn.closest('.panel-card');
+            const panel = closeBtn.closest('.add-member-panel');
+            if (panel) panel.hidden = true;
+            const toggleBtn = card ? card.querySelector('.js-toggle-add-member') : null;
+            if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
+        });
+    });
+
+    document.querySelectorAll('.js-member-filter-input').forEach((input) => {
+        input.addEventListener('input', () => {
+            const q = input.value.trim().toLowerCase().replace(/^@/, '');
+            const scope = input.closest('form') || input.parentElement;
+            if (!scope) return;
+            scope.querySelectorAll('.member-picker-item').forEach((item) => {
+                const hay = (item.getAttribute('data-search') || item.textContent || '').toLowerCase();
+                item.hidden = q.length > 0 && !hay.includes(q);
+            });
+        });
+    });
+
+    function showTempInlineError(el, msg) {
+        if (!el) return;
+        el.textContent = msg;
+        el.hidden = false;
+        clearTimeout(el._hideTimer);
+        el._hideTimer = setTimeout(() => {
+            el.hidden = true;
+        }, 3500);
+    }
+
+    document.querySelectorAll('.add-member-panel').forEach((form) => {
+        form.addEventListener('submit', (e) => {
+            const checked = form.querySelectorAll('input[name="memberUsernames"]:checked');
+            const textInput = form.querySelector('input[name="username"]');
+            const typed = textInput ? textInput.value.trim() : '';
+            if (checked.length === 0 && typed.length === 0) {
+                e.preventDefault();
+                showTempInlineError(form.querySelector('.js-add-member-error'), 'Lütfen eklenecek en az bir üye seçin.');
+            }
+        });
+    });
+
+    const createGroupForm = groupModal ? groupModal.querySelector('form') : null;
+    const createGroupError = document.getElementById('group-create-error');
+    if (createGroupForm) {
+        createGroupForm.addEventListener('submit', (e) => {
+            const nameInput = createGroupForm.querySelector('input[name="name"]');
+            const enteredName = nameInput ? nameInput.value.trim().toLowerCase() : '';
+            if (!enteredName) return;
+
+            const groupsSection = document.querySelector('.groups-section');
+            const currentUsername = groupsSection ? (groupsSection.getAttribute('data-current-username') || '').toLowerCase() : '';
+            const selectedSet = new Set();
+            if (currentUsername) selectedSet.add(currentUsername);
+            createGroupForm.querySelectorAll('input[name="memberUsernames"]:checked').forEach((cb) => {
+                selectedSet.add(cb.value.trim().toLowerCase());
+            });
+            const selectedKey = Array.from(selectedSet).sort().join(',');
+
+            let isDuplicate = false;
+            document.querySelectorAll('.groups-grid .panel-card[data-group-name]').forEach((card) => {
+                const existingName = (card.getAttribute('data-group-name') || '').trim().toLowerCase();
+                if (existingName !== enteredName) return;
+                const existingMembers = new Set();
+                card.querySelectorAll('.member-chip').forEach((chip) => {
+                    existingMembers.add((chip.textContent || '').trim().replace(/^@/, '').toLowerCase());
+                });
+                if (Array.from(existingMembers).sort().join(',') === selectedKey) {
+                    isDuplicate = true;
+                }
+            });
+
+            if (isDuplicate) {
+                e.preventDefault();
+                showTempInlineError(createGroupError, 'Aynı isim ve aynı üyelerle zaten bir çalışma grubunuz var.');
+            }
+        });
+    }
+
     const docShareModal = document.getElementById('doc-share-modal');
     const docShareBackdrop = document.getElementById('doc-share-backdrop');
     const closeDocShareBtn = document.getElementById('close-doc-share-btn');
@@ -447,6 +568,7 @@
             closeDeleteModal();
             closeDocUpload();
             closeDocShare();
+            closeGroupModal();
             closeAllPopovers();
             closeChatAttach();
         }

@@ -134,4 +134,27 @@ class GroupIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(not(containsString("Sadece Grup Notu"))));
     }
+
+    @Test
+    void canCreateGroupWithMultipleMembersWithoutAtSign() throws Exception {
+        mockMvc.perform(post("/groups")
+                        .with(user("lider"))
+                        .with(csrf())
+                        .param("name", "Çoklu Üyeli Ekip")
+                        .param("memberUsernames", "uye", "yabanci"))
+                .andExpect(status().is3xxRedirection());
+
+        StudyGroup group = studyGroupRepository.findAll().get(0);
+        assertEquals(3, groupMemberRepository.findByGroupIdWithUser(group.getId()).size());
+
+        // Creating a duplicate group with the exact same name and same members is rejected
+        mockMvc.perform(post("/groups")
+                        .with(user("lider"))
+                        .with(csrf())
+                        .param("name", "Çoklu Üyeli Ekip")
+                        .param("memberUsernames", "uye", "yabanci"))
+                .andExpect(status().is3xxRedirection());
+
+        assertEquals(1, studyGroupRepository.count());
+    }
 }

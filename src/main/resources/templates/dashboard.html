@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title th:text="${sectionTitle} + ' - FOLİO'">FOLİO</title>
-    <link rel="stylesheet" th:href="@{/css/style.css(v=26)}">
+    <link rel="stylesheet" th:href="@{/css/style.css(v=31)}">
 </head>
 <body class="app-body">
 <!-- X-Style Top Header -->
@@ -130,7 +130,7 @@
     <div class="alert alert-success" th:if="${flashSuccess}" th:text="${flashSuccess}">Başarılı</div>
 
     <!-- Search Bar + Separate Filter & Sort Popovers on the Right -->
-    <div class="x-search-action-row" th:if="${activeTab != 'groups' and activeTab != 'requests' and activeTab != 'messages'}">
+    <div class="x-search-action-row" th:if="${activeTab != 'requests' and activeTab != 'messages'}">
         <form action="/dashboard" method="get" class="feed-search-bar feed-search-purple">
             <input type="hidden" name="tab" th:value="${activeTab}">
             <input type="hidden" name="cat" th:value="${activeCategory}" th:if="${activeCategory != ''}">
@@ -150,24 +150,47 @@
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
                     </svg>
-                    <span th:text="${activeCategory != ''} ? ${activeCategory} : 'Filtrele'">Filtrele</span>
+                    <span th:if="${activeTab == 'groups'}"
+                          th:text="${activeCategory == 'owned'} ? 'Yönettiğim' : (${activeCategory == 'member'} ? 'Üye Olduğum' : 'Filtrele')">Filtrele</span>
+                    <span th:unless="${activeTab == 'groups'}"
+                          th:text="${activeCategory != ''} ? ${activeCategory} : 'Filtrele'">Filtrele</span>
                     <svg class="chevron-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
                         <polyline points="6 9 12 15 18 9"/>
                     </svg>
                 </button>
                 <div id="popover-filter" class="tool-popover" hidden>
-                    <div class="tool-popover-head">Konuya Göre Filtrele</div>
-                    <a th:href="@{/dashboard(tab=${activeTab}, q=${query}, sort=${activeSort})}"
-                       class="tool-popover-item" th:classappend="${activeCategory == ''} ? ' is-selected'">
-                        <span>Tüm Konular</span>
-                        <span th:if="${activeCategory == ''}">&#10003;</span>
-                    </a>
-                    <a th:each="cat : ${availableCategories}"
-                       th:href="@{/dashboard(tab=${activeTab}, q=${query}, cat=${cat}, sort=${activeSort})}"
-                       class="tool-popover-item" th:classappend="${activeCategory.equalsIgnoreCase(cat)} ? ' is-selected'">
-                        <span th:text="${cat}">Kategori</span>
-                        <span th:if="${activeCategory.equalsIgnoreCase(cat)}">&#10003;</span>
-                    </a>
+                    <th:block th:if="${activeTab == 'groups'}">
+                        <div class="tool-popover-head">Gruba Göre Filtrele</div>
+                        <a th:href="@{/dashboard(tab='groups', q=${query}, sort=${activeSort})}"
+                           class="tool-popover-item" th:classappend="${activeCategory == ''} ? ' is-selected'">
+                            <span>Tüm Gruplar</span>
+                            <span th:if="${activeCategory == ''}">&#10003;</span>
+                        </a>
+                        <a th:href="@{/dashboard(tab='groups', q=${query}, cat='owned', sort=${activeSort})}"
+                           class="tool-popover-item" th:classappend="${activeCategory == 'owned'} ? ' is-selected'">
+                            <span>Yönettiğim Gruplar</span>
+                            <span th:if="${activeCategory == 'owned'}">&#10003;</span>
+                        </a>
+                        <a th:href="@{/dashboard(tab='groups', q=${query}, cat='member', sort=${activeSort})}"
+                           class="tool-popover-item" th:classappend="${activeCategory == 'member'} ? ' is-selected'">
+                            <span>Üye Olduğum Gruplar</span>
+                            <span th:if="${activeCategory == 'member'}">&#10003;</span>
+                        </a>
+                    </th:block>
+                    <th:block th:unless="${activeTab == 'groups'}">
+                        <div class="tool-popover-head">Konuya Göre Filtrele</div>
+                        <a th:href="@{/dashboard(tab=${activeTab}, q=${query}, sort=${activeSort})}"
+                           class="tool-popover-item" th:classappend="${activeCategory == ''} ? ' is-selected'">
+                            <span>Tüm Konular</span>
+                            <span th:if="${activeCategory == ''}">&#10003;</span>
+                        </a>
+                        <a th:each="cat : ${availableCategories}"
+                           th:href="@{/dashboard(tab=${activeTab}, q=${query}, cat=${cat}, sort=${activeSort})}"
+                           class="tool-popover-item" th:classappend="${activeCategory.equalsIgnoreCase(cat)} ? ' is-selected'">
+                            <span th:text="${cat}">Kategori</span>
+                            <span th:if="${activeCategory.equalsIgnoreCase(cat)}">&#10003;</span>
+                        </a>
+                    </th:block>
                 </div>
             </div>
 
@@ -182,6 +205,8 @@
                     <span th:if="${activeSort == 'oldest'}">En Eski</span>
                     <span th:if="${activeSort == 'likes'}">En Çok Beğeni</span>
                     <span th:if="${activeSort == 'saves'}">En Çok Kaydetme</span>
+                    <span th:if="${activeSort == 'members'}">En Çok Üye</span>
+                    <span th:if="${activeSort == 'name'}">Ada Göre (A-Z)</span>
                     <svg class="chevron-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
                         <polyline points="6 9 12 15 18 9"/>
                     </svg>
@@ -198,16 +223,30 @@
                         <span>Tarih (En Eski)</span>
                         <span th:if="${activeSort == 'oldest'}">&#10003;</span>
                     </a>
-                    <a th:href="@{/dashboard(tab=${activeTab}, q=${query}, cat=${activeCategory}, sort='likes')}"
-                       class="tool-popover-item" th:classappend="${activeSort == 'likes'} ? ' is-selected'">
-                        <span>En Çok Beğeni</span>
-                        <span th:if="${activeSort == 'likes'}">&#10003;</span>
-                    </a>
-                    <a th:href="@{/dashboard(tab=${activeTab}, q=${query}, cat=${activeCategory}, sort='saves')}"
-                       class="tool-popover-item" th:classappend="${activeSort == 'saves'} ? ' is-selected'">
-                        <span>En Çok Kaydetme</span>
-                        <span th:if="${activeSort == 'saves'}">&#10003;</span>
-                    </a>
+                    <th:block th:if="${activeTab == 'groups'}">
+                        <a th:href="@{/dashboard(tab='groups', q=${query}, cat=${activeCategory}, sort='members')}"
+                           class="tool-popover-item" th:classappend="${activeSort == 'members'} ? ' is-selected'">
+                            <span>En Çok Üye</span>
+                            <span th:if="${activeSort == 'members'}">&#10003;</span>
+                        </a>
+                        <a th:href="@{/dashboard(tab='groups', q=${query}, cat=${activeCategory}, sort='name')}"
+                           class="tool-popover-item" th:classappend="${activeSort == 'name'} ? ' is-selected'">
+                            <span>Ada Göre (A-Z)</span>
+                            <span th:if="${activeSort == 'name'}">&#10003;</span>
+                        </a>
+                    </th:block>
+                    <th:block th:unless="${activeTab == 'groups'}">
+                        <a th:href="@{/dashboard(tab=${activeTab}, q=${query}, cat=${activeCategory}, sort='likes')}"
+                           class="tool-popover-item" th:classappend="${activeSort == 'likes'} ? ' is-selected'">
+                            <span>En Çok Beğeni</span>
+                            <span th:if="${activeSort == 'likes'}">&#10003;</span>
+                        </a>
+                        <a th:href="@{/dashboard(tab=${activeTab}, q=${query}, cat=${activeCategory}, sort='saves')}"
+                           class="tool-popover-item" th:classappend="${activeSort == 'saves'} ? ' is-selected'">
+                            <span>En Çok Kaydetme</span>
+                            <span th:if="${activeSort == 'saves'}">&#10003;</span>
+                        </a>
+                    </th:block>
                 </div>
             </div>
         </div>
@@ -251,18 +290,9 @@
     </section>
 
     <!-- Study Groups Tab -->
-    <section th:if="${activeTab == 'groups'}" class="groups-section">
-        <div class="panel-card">
-            <h2>Yeni Çalışma Grubu Oluştur</h2>
-            <form th:action="@{/groups}" method="post" class="inline-grid-form">
-                <input name="name" type="text" class="form-control" placeholder="Grup adı (ör. Yazılım Proje Ekibi)" minlength="2" maxlength="80" required>
-                <input name="description" type="text" class="form-control" placeholder="Kısa açıklama (opsiyonel)" maxlength="300">
-                <button type="submit" class="btn btn-primary btn-pill">Grup Oluştur</button>
-            </form>
-        </div>
-
-        <div class="groups-grid" th:if="${!userGroups.isEmpty()}">
-            <article class="panel-card" th:each="grp : ${userGroups}">
+    <section th:if="${activeTab == 'groups'}" class="groups-section" th:attr="data-current-username=${username}">
+        <div class="groups-grid" th:if="${filteredGroups != null and !filteredGroups.isEmpty()}">
+            <article class="panel-card" th:each="grp : ${filteredGroups}" th:attr="data-group-name=${grp.name}">
                 <div class="group-card-head">
                     <div>
                         <h3 th:text="${grp.name}">Grup</h3>
@@ -271,20 +301,39 @@
                     <span class="vis-pill vis-group">Grup</span>
                 </div>
 
-                <div class="member-chips">
-                    <a th:each="m : ${membersByGroup[grp.id]}" th:href="@{'/users/' + ${m.user.username}}" class="member-chip" th:text="'@' + ${m.user.username}">@uye</a>
+                <div class="group-members-bar">
+                    <div class="member-chips">
+                        <a th:each="m : ${membersByGroup[grp.id]}" th:href="@{'/users/' + ${m.user.username}}" class="member-chip" th:text="'@' + ${m.user.username}">@uye</a>
+                    </div>
+                    <button th:if="${grp.owner.id == currentUserId}" type="button" class="btn btn-outline btn-sm btn-pill js-toggle-add-member" aria-expanded="false">+ Üye Ekle</button>
                 </div>
 
-                <form th:if="${grp.owner.id == currentUserId}" th:action="@{'/groups/' + ${grp.id} + '/members'}" method="post" class="add-member-form">
-                    <input name="username" type="text" class="form-control" placeholder="Üye ekle (@kullanıcıadı)" required>
-                    <button type="submit" class="btn btn-outline btn-sm btn-pill">Üye Ekle</button>
+                <form th:if="${grp.owner.id == currentUserId}" th:action="@{'/groups/' + ${grp.id} + '/members'}" method="post" class="add-member-form add-member-panel" hidden>
+                    <div class="add-member-panel-head">
+                        <span>Üye Ekle</span>
+                        <button type="button" class="add-member-close-btn js-close-add-member" aria-label="Kapat">&times;</button>
+                    </div>
+                    <input name="username" type="search" class="form-control js-member-filter-input" placeholder="İsim veya kullanıcı adı ara..." autocomplete="off">
+                    <div class="member-picker-list member-picker-compact" th:if="${addableUsersByGroupId[grp.id] != null and !addableUsersByGroupId[grp.id].isEmpty()}">
+                        <label class="member-picker-item" th:each="u : ${addableUsersByGroupId[grp.id]}"
+                               th:attr="data-search=${u.displayName + ' ' + u.username}">
+                            <input type="checkbox" name="memberUsernames" th:value="${u.username}">
+                            <span class="avatar-circle avatar-xxs" th:text="${u.displayInitial}">U</span>
+                            <span class="member-picker-text">
+                                <strong th:text="${u.displayName}">Ad Soyad</strong>
+                                <small th:text="${u.username}">kullanici</small>
+                            </span>
+                        </label>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm btn-pill">Ekle</button>
+                    <p class="inline-panel-error js-add-member-error" hidden></p>
                 </form>
             </article>
         </div>
 
-        <section class="empty-workspace" th:if="${userGroups.isEmpty()}">
+        <section class="empty-workspace" th:if="${filteredGroups == null or filteredGroups.isEmpty()}">
             <h2>Henüz bir çalışma grubun yok</h2>
-            <p>Yukarıdan yeni bir grup oluşturup arkadaşlarını kullanıcı adıyla ekleyebilirsin.</p>
+            <p>Sağ alttaki <strong>+</strong> butonundan yeni bir çalışma grubu oluşturup arkadaşlarını ekleyebilirsin.</p>
         </section>
     </section>
 
@@ -609,10 +658,50 @@
     </section>
 </main>
 
-<!-- Floating "+" Compose Button (Only on User's Own Note Views) -->
+<!-- Floating "+" Compose Button (Notes & Study Groups) -->
 <button type="button" id="open-compose-btn" class="fab-compose"
         th:if="${activeTab == 'all' or activeTab == 'private' or activeTab == 'group' or activeTab == 'public'}"
         aria-label="Yeni not ekle" title="Yeni not ekle">+</button>
+
+<button type="button" id="open-group-modal-btn" class="fab-compose"
+        th:if="${activeTab == 'groups'}"
+        aria-label="Yeni çalışma grubu oluştur" title="Yeni çalışma grubu oluştur">+</button>
+
+<!-- Create Study Group Modal -->
+<div id="group-create-backdrop" class="x-drawer-backdrop"></div>
+<section id="group-create-modal" class="compose-modal" aria-hidden="true" role="dialog" aria-labelledby="group-create-title">
+    <div class="compose-head">
+        <h2 id="group-create-title">Yeni Çalışma Grubu Oluştur</h2>
+        <button type="button" id="close-group-modal-btn" class="x-drawer-close" aria-label="Kapat">&times;</button>
+    </div>
+    <form th:action="@{/groups}" method="post" class="compose-form">
+        <div class="form-group">
+            <label for="groupNameInput">Grup Adı</label>
+            <input id="groupNameInput" name="name" type="text" class="form-control" placeholder="Ör. Yazılım Proje Ekibi" minlength="2" maxlength="80" required>
+        </div>
+        <div class="form-group">
+            <label for="groupDescInput">Kısa Açıklama (İsteğe bağlı)</label>
+            <input id="groupDescInput" name="description" type="text" class="form-control" placeholder="Grubun amacı veya ders adı" maxlength="300">
+        </div>
+        <div class="form-group" th:if="${availableRecipients != null and !availableRecipients.isEmpty()}">
+            <label for="createGroupMemberSearch">Üye Seç (İsteğe bağlı — birden fazla seçebilirsin)</label>
+            <input id="createGroupMemberSearch" type="search" class="form-control js-member-filter-input" placeholder="İsim veya kullanıcı adı ara..." autocomplete="off">
+            <div class="member-picker-list">
+                <label class="member-picker-item" th:each="u : ${availableRecipients}"
+                       th:attr="data-search=${u.displayName + ' ' + u.username}">
+                    <input type="checkbox" name="memberUsernames" th:value="${u.username}">
+                    <span class="avatar-circle avatar-xxs" th:text="${u.displayInitial}">U</span>
+                    <span class="member-picker-text">
+                        <strong th:text="${u.displayName}">Ad Soyad</strong>
+                        <small th:text="${u.username}">kullanici</small>
+                    </span>
+                </label>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-pill btn-full">Grup Oluştur</button>
+        <p id="group-create-error" class="inline-panel-error" hidden></p>
+    </form>
+</section>
 
 <!-- Compose Note / Document Modal -->
 <div id="compose-backdrop" class="x-drawer-backdrop"></div>
@@ -836,6 +925,6 @@
     </form>
 </section>
 
-<script th:src="@{/js/app-ui.js(v=16)}" defer></script>
+<script th:src="@{/js/app-ui.js(v=21)}" defer></script>
 </body>
 </html>

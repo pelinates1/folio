@@ -14,3 +14,4 @@ FOLİO projesini geliştirirken adım adım kullandığım prompt notları:
 - [10 - Notlarım Otomatik # Etiket Desteği](10-notlarim-otomatik-etiket.md)
 - [11 - Belgelerim Sayfası](11-belgelerim-sayfasi.md)
 - [12 - Mesajlar Sayfası](12-mesajlar-sayfasi.md)
+- [13 - Çalışma Grupları Yenilemesi](13-calisma-gruplari-yenilemesi.md)

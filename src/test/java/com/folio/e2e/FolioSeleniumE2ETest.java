@@ -147,9 +147,13 @@ class FolioSeleniumE2ETest {
 
     private void waitForFeedbackOverlayToDisappear() {
         wait.until(d -> {
-            WebElement overlay = d.findElement(By.id("upload-status-overlay"));
-            String feedback = overlay.getAttribute("data-action-feedback");
-            return (feedback == null || feedback.isBlank()) && !overlay.isDisplayed();
+            try {
+                WebElement overlay = d.findElement(By.id("upload-status-overlay"));
+                String feedback = overlay.getAttribute("data-action-feedback");
+                return (feedback == null || feedback.isBlank()) && !overlay.isDisplayed();
+            } catch (org.openqa.selenium.StaleElementReferenceException | org.openqa.selenium.NoSuchElementException ex) {
+                return false;
+            }
         });
     }
 
@@ -314,12 +318,15 @@ class FolioSeleniumE2ETest {
         wait.until(ExpectedConditions.textToBePresentInElementLocated(By.tagName("body"), "Hesabınız gizli olarak ayarlandı"));
 
         driver.get(baseUrl() + "/dashboard?tab=groups");
-        wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector("form[action='/groups'] input[name='name']")))
+        wait.until(ExpectedConditions.elementToBeClickable(By.id("open-group-modal-btn"))).click();
+        wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector("#group-create-modal input[name='name']")))
                 .sendKeys("E2E Proje Ekibi");
-        driver.findElement(By.cssSelector("form[action='/groups'] button[type='submit']")).click();
+        driver.findElement(By.cssSelector("#group-create-modal button[type='submit']")).click();
         wait.until(ExpectedConditions.textToBePresentInElementLocated(By.tagName("body"), "E2E Proje Ekibi"));
 
-        driver.findElement(By.cssSelector(".add-member-form input[name='username']")).sendKeys("istek.gonderen");
+        safeClick(By.cssSelector(".js-toggle-add-member"));
+        wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector(".add-member-form input[name='username']")))
+                .sendKeys("istek.gonderen");
         driver.findElement(By.cssSelector(".add-member-form button[type='submit']")).click();
         wait.until(ExpectedConditions.textToBePresentInElementLocated(By.tagName("body"), "@istek.gonderen"));
 

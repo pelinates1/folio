@@ -10,6 +10,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 @Controller
@@ -27,13 +29,21 @@ public class GroupController {
     public String createGroup(
             @RequestParam("name") String name,
             @RequestParam(value = "description", defaultValue = "") String description,
+            @RequestParam(value = "memberUsernames", required = false) List<String> memberUsernames,
+            @RequestParam(value = "extraUsernames", defaultValue = "") String extraUsernames,
             Authentication authentication,
             RedirectAttributes redirectAttributes
     ) {
         try {
             User owner = requireUser(authentication);
-            groupService.createGroup(owner, name, description);
-            redirectAttributes.addFlashAttribute("flashSuccess", "Çalışma grubu oluşturuldu.");
+            List<String> allToAdd = new ArrayList<>();
+            if (memberUsernames != null) {
+                allToAdd.addAll(memberUsernames);
+            }
+            if (!extraUsernames.isBlank()) {
+                allToAdd.add(extraUsernames);
+            }
+            groupService.createGroupWithMembers(owner, name, description, allToAdd);
         } catch (IllegalArgumentException ex) {
             redirectAttributes.addFlashAttribute("flashError", ex.getMessage());
         }
@@ -43,14 +53,23 @@ public class GroupController {
     @PostMapping("/groups/{id}/members")
     public String addMember(
             @PathVariable Long id,
-            @RequestParam("username") String memberUsername,
+            @RequestParam(value = "username", defaultValue = "") String memberUsername,
+            @RequestParam(value = "memberUsernames", required = false) List<String> memberUsernames,
             Authentication authentication,
             RedirectAttributes redirectAttributes
     ) {
         try {
             User requester = requireUser(authentication);
-            groupService.addMemberByUsername(id, requester, memberUsername);
-            redirectAttributes.addFlashAttribute("flashSuccess", "Üye gruba eklendi.");
+            List<String> allToAdd = new ArrayList<>();
+            if (memberUsernames != null && !memberUsernames.isEmpty()) {
+                allToAdd.addAll(memberUsernames);
+            } else if (!memberUsername.isBlank()) {
+                allToAdd.add(memberUsername);
+            }
+            if (allToAdd.isEmpty()) {
+                throw new IllegalArgumentException("Lütfen eklenecek en az bir üye seçin.");
+            }
+            groupService.addMembersByUsernames(id, requester, allToAdd);
         } catch (IllegalArgumentException ex) {
             redirectAttributes.addFlashAttribute("flashError", ex.getMessage());
         }

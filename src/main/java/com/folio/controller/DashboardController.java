@@ -42,7 +42,7 @@ public class DashboardController {
     private static final Set<String> VALID_TABS = Set.of(
             "discover", "following", "people", "all", "private", "group", "public", "documents", "messages", "liked", "groups", "archive", "requests", "saved"
     );
-    private static final Set<String> VALID_SORTS = Set.of("newest", "oldest", "likes", "saves");
+    private static final Set<String> VALID_SORTS = Set.of("newest", "oldest", "likes", "saves", "members", "name");
 
     private final UserRepository userRepository;
     private final NoteService noteService;
@@ -119,7 +119,55 @@ public class DashboardController {
             for (StudyGroup g : userGroups) {
                 membersByGroup.put(g.getId(), groupService.getMembers(g.getId()));
             }
+            String qLower = trimmedQuery.toLowerCase(Locale.ROOT);
+            String qNoAt = qLower.startsWith("@") ? qLower.substring(1) : qLower;
+            List<StudyGroup> filteredGroups = new ArrayList<>(userGroups.stream()
+                    .filter(g -> {
+                        if ("owned".equalsIgnoreCase(activeCategory)) {
+                            return Objects.equals(g.getOwner().getId(), currentUser.getId());
+                        }
+                        if ("member".equalsIgnoreCase(activeCategory)) {
+                            return !Objects.equals(g.getOwner().getId(), currentUser.getId());
+                        }
+                        return true;
+                    })
+                    .filter(g -> {
+                        if (qLower.isEmpty()) return true;
+                        if (g.getName() != null && g.getName().toLowerCase(Locale.ROOT).contains(qLower)) return true;
+                        if (g.getDescription() != null && g.getDescription().toLowerCase(Locale.ROOT).contains(qLower)) return true;
+                        List<GroupMember> ms = membersByGroup.getOrDefault(g.getId(), List.of());
+                        return ms.stream().anyMatch(m -> m.getUser().getUsernameLower().contains(qNoAt)
+                                || m.getUser().getDisplayName().toLowerCase(Locale.ROOT).contains(qLower));
+                    })
+                    .toList());
+
+            if ("oldest".equals(activeSort)) {
+                filteredGroups.sort(Comparator.comparing(StudyGroup::getCreatedAt, Comparator.nullsLast(Comparator.naturalOrder())));
+            } else if ("members".equals(activeSort)) {
+                filteredGroups.sort(Comparator.comparingInt((StudyGroup g) -> membersByGroup.getOrDefault(g.getId(), List.of()).size()).reversed());
+            } else if ("name".equals(activeSort)) {
+                filteredGroups.sort(Comparator.comparing(StudyGroup::getName, String.CASE_INSENSITIVE_ORDER));
+            } else {
+                filteredGroups.sort(Comparator.comparing(StudyGroup::getCreatedAt, Comparator.nullsLast(Comparator.reverseOrder())));
+            }
+
+            List<User> allOtherUsers = userRepository.findAll().stream()
+                    .filter(u -> !Objects.equals(u.getId(), currentUser.getId()))
+                    .toList();
+            Map<Long, List<User>> addableUsersByGroupId = new HashMap<>();
+            for (StudyGroup g : filteredGroups) {
+                Set<Long> memberIds = membersByGroup.getOrDefault(g.getId(), List.of()).stream()
+                        .map(m -> m.getUser().getId())
+                        .collect(java.util.stream.Collectors.toSet());
+                addableUsersByGroupId.put(g.getId(), allOtherUsers.stream()
+                        .filter(u -> !memberIds.contains(u.getId()))
+                        .toList());
+            }
+
+            model.addAttribute("filteredGroups", filteredGroups);
             model.addAttribute("membersByGroup", membersByGroup);
+            model.addAttribute("availableRecipients", allOtherUsers);
+            model.addAttribute("addableUsersByGroupId", addableUsersByGroupId);
             model.addAttribute("notes", List.of());
             model.addAttribute("availableCategories", List.of());
         } else if ("documents".equals(activeTab)) {
@@ -359,6 +407,9 @@ public class DashboardController {
         }
         if ("documents".equals(tab)) {
             return "Belge adı, türü veya dosya adıyla ara...";
+        }
+        if ("groups".equals(tab)) {
+            return "Grup adı, açıklama veya üye ile ara...";
         }
         if ("discover".equals(tab) || "following".equals(tab) || "saved".equals(tab) || "liked".equals(tab)) {
             return "@kullanıcıadı, başlık, kategori veya etiket ile ara...";
