@@ -194,8 +194,78 @@
     document.querySelectorAll('.js-delete-note-btn').forEach((btn) => {
         btn.addEventListener('click', () => openDeleteModal(btn));
     });
+    document.querySelectorAll('.js-delete-doc-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            if (!deleteModal || !deleteBackdrop || !deleteForm) return;
+            const id = btn.getAttribute('data-id');
+            const title = btn.getAttribute('data-title') || '';
+            deleteForm.setAttribute('action', '/documents/' + id + '/delete');
+            if (deleteTitle) {
+                deleteTitle.textContent = title ? title + ' silinsin mi?' : 'Belge silinsin mi?';
+            }
+            deleteModal.classList.add('is-open');
+            deleteBackdrop.classList.add('is-open');
+            deleteModal.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+        });
+    });
     if (cancelDeleteBtn) cancelDeleteBtn.addEventListener('click', closeDeleteModal);
     if (deleteBackdrop) deleteBackdrop.addEventListener('click', closeDeleteModal);
+
+    // 2e. Document Upload & Share Modals
+    const openDocUploadBtn = document.getElementById('open-doc-upload-btn');
+    const closeDocUploadBtn = document.getElementById('close-doc-upload-btn');
+    const docUploadModal = document.getElementById('doc-upload-modal');
+    const docUploadBackdrop = document.getElementById('doc-upload-backdrop');
+
+    function openDocUpload() {
+        if (!docUploadModal || !docUploadBackdrop) return;
+        docUploadModal.classList.add('is-open');
+        docUploadBackdrop.classList.add('is-open');
+        docUploadModal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+    }
+    function closeDocUpload() {
+        if (!docUploadModal || !docUploadBackdrop) return;
+        docUploadModal.classList.remove('is-open');
+        docUploadBackdrop.classList.remove('is-open');
+        docUploadModal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+    }
+    if (openDocUploadBtn) openDocUploadBtn.addEventListener('click', openDocUpload);
+    if (closeDocUploadBtn) closeDocUploadBtn.addEventListener('click', closeDocUpload);
+    if (docUploadBackdrop) docUploadBackdrop.addEventListener('click', closeDocUpload);
+
+    const docShareModal = document.getElementById('doc-share-modal');
+    const docShareBackdrop = document.getElementById('doc-share-backdrop');
+    const closeDocShareBtn = document.getElementById('close-doc-share-btn');
+    const docShareForm = document.getElementById('doc-share-form');
+    const docShareSubtitle = document.getElementById('doc-share-subtitle');
+
+    function closeDocShare() {
+        if (!docShareModal || !docShareBackdrop) return;
+        docShareModal.classList.remove('is-open');
+        docShareBackdrop.classList.remove('is-open');
+        docShareModal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+    }
+    document.querySelectorAll('.js-share-doc-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            if (!docShareModal || !docShareBackdrop || !docShareForm) return;
+            const id = btn.getAttribute('data-id');
+            const title = btn.getAttribute('data-title') || '';
+            docShareForm.setAttribute('action', '/documents/' + id + '/share');
+            if (docShareSubtitle) {
+                docShareSubtitle.textContent = title ? '"' + title + '" belgesini göndermek istediğin kullanıcıyı seç.' : '';
+            }
+            docShareModal.classList.add('is-open');
+            docShareBackdrop.classList.add('is-open');
+            docShareModal.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+        });
+    });
+    if (closeDocShareBtn) closeDocShareBtn.addEventListener('click', closeDocShare);
+    if (docShareBackdrop) docShareBackdrop.addEventListener('click', closeDocShare);
 
     // 2d. Purple Ring -> Checkmark Feedback ("Yüklendi" / "Düzenlendi" / "Silindi")
     const uploadOverlay = document.getElementById('upload-status-overlay');
@@ -259,6 +329,8 @@
         playInstantComplete('Düzenlendi');
     } else if (actionFeedback === 'deleted') {
         playInstantComplete('Silindi');
+    } else if (actionFeedback === 'sent') {
+        playInstantComplete('Gönderildi');
     }
 
     // 3. Separate Filter & Sort Popovers
@@ -300,6 +372,8 @@
             closeCompose();
             closeEditModal();
             closeDeleteModal();
+            closeDocUpload();
+            closeDocShare();
             closeAllPopovers();
         }
     });

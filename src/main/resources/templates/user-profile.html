@@ -77,10 +77,30 @@
                 </div>
             </article>
 
-            <section class="empty-workspace" th:if="${notes.isEmpty()}">
+            <section class="empty-workspace" th:if="${notes.isEmpty() and (publicDocuments == null or publicDocuments.isEmpty())}">
                 <h2>Henüz herkese açık paylaşım yok</h2>
-                <p>Bu kullanıcı henüz herkese açık bir not paylaşmamış.</p>
+                <p>Bu kullanıcı henüz herkese açık bir not veya belge paylaşmamış.</p>
             </section>
+        </section>
+
+        <section class="profile-card" style="margin-top: 20px;" th:if="${canSeeNotes and publicDocuments != null and !publicDocuments.isEmpty()}">
+            <h2 style="margin-bottom: 14px;">Herkese Açık Belgeler &amp; Sertifikalar</h2>
+            <div class="feed-list">
+                <article class="note-post note-post-vibrant" th:each="doc : ${publicDocuments}">
+                    <div class="note-post-head">
+                        <span class="cat-pill" th:text="${doc.category}">Sertifika</span>
+                        <span class="vis-pill vis-public">Herkese Açık</span>
+                    </div>
+                    <h3 class="note-post-title" th:text="${doc.title}">Belge Adı</h3>
+                    <p class="note-post-body" th:if="${doc.description != null and !doc.description.isBlank()}" th:text="${doc.description}">Açıklama</p>
+                    <div class="note-footer-bar">
+                        <a th:href="@{'/documents/' + ${doc.id} + '/download'}" class="social-action-btn social-download-btn">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                            <span th:text="${doc.originalFilename}">belge.pdf</span>
+                        </a>
+                    </div>
+                </article>
+            </div>
         </section>
     </div>
 </main>

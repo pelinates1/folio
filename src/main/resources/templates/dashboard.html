@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title th:text="${sectionTitle} + ' - FOLİO'">FOLİO</title>
-    <link rel="stylesheet" th:href="@{/css/style.css(v=20)}">
+    <link rel="stylesheet" th:href="@{/css/style.css(v=21)}">
 </head>
 <body class="app-body">
 <!-- X-Style Top Header -->
@@ -138,7 +138,7 @@
             <button type="submit" class="btn btn-primary btn-pill btn-sm">Ara</button>
         </form>
 
-        <div class="tool-buttons-group" th:if="${activeTab != 'people'}">
+        <div class="tool-buttons-group" th:if="${activeTab != 'people' and activeTab != 'documents'}">
             <!-- Filtrele Popover -->
             <div class="tool-popover-wrap">
                 <button type="button" class="tool-trigger-btn" data-popover-target="popover-filter"
@@ -207,6 +207,9 @@
                 </div>
             </div>
         </div>
+
+        <button type="button" id="open-doc-upload-btn" class="btn btn-primary btn-pill btn-sm"
+                th:if="${activeTab == 'documents'}">+ Belge Yükle</button>
     </div>
 
     <!-- People To Follow Tab -->
@@ -309,8 +312,69 @@
         </section>
     </section>
 
+    <!-- Dedicated Documents Section (Separate from Notes) -->
+    <section th:if="${activeTab == 'documents'}" class="documents-section">
+        <div class="docs-group">
+            <h2 class="docs-heading">Yüklediğim Belgeler</h2>
+
+            <div class="feed-list" th:if="${myDocuments != null and !myDocuments.isEmpty()}">
+                <article class="note-post note-post-vibrant" th:each="doc : ${myDocuments}">
+                    <div class="note-post-head">
+                        <div>
+                            <h3 class="note-post-title" style="margin-bottom: 2px;" th:text="${doc.title}">Belge Adı</h3>
+                            <small class="muted-sm" th:text="${docDateByDocId[doc.id]} + ' · ' + ${docSizeByDocId[doc.id]}">19.12.2026 · 40 KB</small>
+                        </div>
+                        <div class="post-badges">
+                            <span class="cat-pill" th:text="${doc.category}">Öğrenci Belgesi</span>
+                            <span class="vis-pill vis-private" th:if="${doc.visibility.name() == 'PRIVATE'}">Kişisel</span>
+                            <span class="vis-pill vis-public" th:if="${doc.visibility.name() == 'PUBLIC'}">Herkese Açık</span>
+                        </div>
+                    </div>
+
+                    <p class="note-post-body" th:if="${doc.description != null and !doc.description.isBlank()}" th:text="${doc.description}">Açıklama</p>
+
+                    <div class="note-post-attachment">
+                        <div class="doc-card doc-card-static"
+                             th:classappend="${docExtByDocId[doc.id] == 'PDF'} ? ' doc-pdf' : (${docExtByDocId[doc.id] == 'MD'} ? ' doc-md' : ' doc-txt')">
+                            <span class="doc-ext-badge" th:text="${docExtByDocId[doc.id]}">PDF</span>
+                            <span class="doc-file-name" th:text="${doc.originalFilename}">belge.pdf</span>
+                        </div>
+                    </div>
+
+                    <div class="note-footer-bar">
+                        <div class="note-social-actions">
+                            <a th:href="@{'/documents/' + ${doc.id} + '/download'}" class="social-action-btn social-download-btn">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                                <span>İndir</span>
+                            </a>
+                            <button type="button" class="social-action-btn is-saved js-share-doc-btn"
+                                    th:attr="data-id=${doc.id},data-title=${doc.title}">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                                <span>Gönder</span>
+                            </button>
+                        </div>
+
+                        <div class="note-owner-actions">
+                            <form th:action="@{'/documents/' + ${doc.id} + '/visibility'}" method="post">
+                                <button type="submit" class="post-action-btn post-action-edit"
+                                        th:text="${doc.visibility.name() == 'PUBLIC'} ? 'Kişisel Yap' : 'Herkese Açık Paylaş'">Paylaş</button>
+                            </form>
+                            <button type="button" class="post-action-btn post-action-danger js-delete-doc-btn"
+                                    th:attr="data-id=${doc.id},data-title=${doc.title}">Sil</button>
+                        </div>
+                    </div>
+                </article>
+            </div>
+
+            <section class="empty-workspace" th:if="${myDocuments == null or myDocuments.isEmpty()}">
+                <h2>Henüz yüklediğin bir belge yok</h2>
+                <p>Öğrenci belgesi, sertifika, staj veya iş belgelerini yukarıdaki <strong>+ Belge Yükle</strong> butonundan güvenle ekleyip dilediğin kişilere gönderebilirsin.</p>
+            </section>
+        </div>
+    </section>
+
     <!-- Notes Feed (Discover / Following / Saved / My Notes / Private / Group / Public / Archive) -->
-    <section th:if="${activeTab != 'groups' and activeTab != 'requests' and activeTab != 'people'}" class="feed-list">
+    <section th:if="${activeTab != 'groups' and activeTab != 'requests' and activeTab != 'people' and activeTab != 'documents'}" class="feed-list">
         <article class="note-post note-post-vibrant" th:each="note : ${notes}">
             <div class="note-post-head">
                 <a th:href="@{'/users/' + ${note.owner.username}}" class="person-link">
@@ -556,6 +620,82 @@
     </div>
 </div>
 
-<script th:src="@{/js/app-ui.js(v=12)}" defer></script>
+<!-- Upload Document Modal -->
+<div id="doc-upload-backdrop" class="x-drawer-backdrop"></div>
+<section id="doc-upload-modal" class="compose-modal" aria-hidden="true" role="dialog" aria-labelledby="doc-upload-title">
+    <div class="compose-head">
+        <h2 id="doc-upload-title">Yeni Belge Yükle</h2>
+        <button type="button" id="close-doc-upload-btn" class="x-drawer-close" aria-label="Kapat">&times;</button>
+    </div>
+    <form th:action="@{/documents}" method="post" enctype="multipart/form-data" class="compose-form js-create-note-form">
+        <div class="form-group">
+            <label for="docTitle">Belge Adı</label>
+            <input id="docTitle" name="title" type="text" class="form-control" maxlength="150" placeholder="Örn: Öğrenci Belgesi, Java Sertifikası" required>
+        </div>
+
+        <div class="form-grid-2">
+            <div class="form-group">
+                <label for="docCategory">Belge Türü</label>
+                <select id="docCategory" name="category" class="form-control" required>
+                    <option value="Öğrenci Belgesi">Öğrenci Belgesi</option>
+                    <option value="Sertifika">Sertifika</option>
+                    <option value="İş / Staj Belgesi">İş / Staj Belgesi</option>
+                    <option value="Burs Belgesi">Burs Belgesi</option>
+                    <option value="Resmi Belge">Resmi Belge</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="docVisibility">Paylaşım Durumu</label>
+                <select id="docVisibility" name="visibility" class="form-control" required>
+                    <option value="PRIVATE">Kişisel (Sadece ben ve gönderdiklerim)</option>
+                    <option value="PUBLIC">Herkese Açık (Profilde paylaş)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="docDesc">Açıklama (İsteğe bağlı)</label>
+            <input id="docDesc" name="description" type="text" class="form-control" maxlength="300" placeholder="Belge hakkında kısa not">
+        </div>
+
+        <div class="form-group">
+            <label for="docFile">Belge Dosyası (PDF, DOC, PNG, JPG, TXT)</label>
+            <input id="docFile" name="file" type="file" class="file-input" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.webp,.txt,.md" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-pill btn-full">Belgeyi Yükle</button>
+    </form>
+</section>
+
+<!-- Share Document With User Modal -->
+<div id="doc-share-backdrop" class="x-drawer-backdrop"></div>
+<section id="doc-share-modal" class="compose-modal" aria-hidden="true" role="dialog" aria-labelledby="doc-share-title">
+    <div class="compose-head">
+        <h2 id="doc-share-title">Belgeyi Kullanıcıya Gönder</h2>
+        <button type="button" id="close-doc-share-btn" class="x-drawer-close" aria-label="Kapat">&times;</button>
+    </div>
+    <form id="doc-share-form" method="post" class="compose-form">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+        <p id="doc-share-subtitle" class="muted-sm"></p>
+
+        <div class="form-group">
+            <label for="shareRecipient">Alıcı Kullanıcı Adı</label>
+            <input id="shareRecipient" name="recipientUsername" type="text" list="folio-recipients-list"
+                   class="form-control" placeholder="@kullaniciadi" required>
+            <datalist id="folio-recipients-list">
+                <option th:each="u : ${availableRecipients}" th:value="${u.username}" th:label="${u.displayName}"></option>
+            </datalist>
+        </div>
+
+        <div class="form-group">
+            <label for="shareMessage">Kısa Mesaj (İsteğe bağlı)</label>
+            <input id="shareMessage" name="message" type="text" class="form-control" maxlength="250" placeholder="Örn: Staj başvurusu için belgem">
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-pill btn-full">Kullanıcıya Gönder</button>
+    </form>
+</section>
+
+<script th:src="@{/js/app-ui.js(v=13)}" defer></script>
 </body>
 </html>

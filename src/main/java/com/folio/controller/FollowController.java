@@ -1,9 +1,11 @@
 package com.folio.controller;
 
+import com.folio.model.Document;
 import com.folio.model.FollowStatus;
 import com.folio.model.Note;
 import com.folio.model.User;
 import com.folio.repository.UserRepository;
+import com.folio.service.DocumentService;
 import com.folio.service.FollowService;
 import com.folio.service.NoteService;
 import org.springframework.http.HttpStatus;
@@ -30,11 +32,18 @@ public class FollowController {
     private final UserRepository userRepository;
     private final FollowService followService;
     private final NoteService noteService;
+    private final DocumentService documentService;
 
-    public FollowController(UserRepository userRepository, FollowService followService, NoteService noteService) {
+    public FollowController(
+            UserRepository userRepository,
+            FollowService followService,
+            NoteService noteService,
+            DocumentService documentService
+    ) {
         this.userRepository = userRepository;
         this.followService = followService;
         this.noteService = noteService;
+        this.documentService = documentService;
     }
 
     @GetMapping("/users/{username}")
@@ -47,6 +56,7 @@ public class FollowController {
         FollowStatus followStatus = followService.getFollowStatusMap(viewer).get(target.getId());
         boolean canSeeNotes = isOwnProfile || !target.isPrivateAccount() || followStatus == FollowStatus.ACCEPTED;
         List<Note> visibleNotes = canSeeNotes ? noteService.getVisibleProfileNotes(target, viewer) : List.of();
+        List<Document> publicDocuments = canSeeNotes ? documentService.getPublicDocumentsForUser(target) : List.of();
 
         model.addAttribute("username", viewer.getUsername());
         model.addAttribute("displayName", viewer.getDisplayName());
@@ -69,6 +79,7 @@ public class FollowController {
         model.addAttribute("followStatus", followStatus != null ? followStatus.name() : "NONE");
         model.addAttribute("canSeeNotes", canSeeNotes);
         model.addAttribute("notes", visibleNotes);
+        model.addAttribute("publicDocuments", publicDocuments);
         model.addAttribute("followerCount", followService.countFollowers(target.getId()));
         model.addAttribute("followingCount", followService.countFollowing(target.getId()));
 

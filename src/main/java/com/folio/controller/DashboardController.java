@@ -1,5 +1,6 @@
 package com.folio.controller;
 
+import com.folio.model.Document;
 import com.folio.model.FollowStatus;
 import com.folio.model.GroupMember;
 import com.folio.model.Note;
@@ -7,6 +8,7 @@ import com.folio.model.StudyGroup;
 import com.folio.model.User;
 import com.folio.model.UserFollow;
 import com.folio.repository.UserRepository;
+import com.folio.service.DocumentService;
 import com.folio.service.FollowService;
 import com.folio.service.GroupService;
 import com.folio.service.NoteInteractionService;
@@ -42,6 +44,7 @@ public class DashboardController {
     private final UserRepository userRepository;
     private final NoteService noteService;
     private final NoteInteractionService noteInteractionService;
+    private final DocumentService documentService;
     private final GroupService groupService;
     private final FollowService followService;
 
@@ -49,12 +52,14 @@ public class DashboardController {
             UserRepository userRepository,
             NoteService noteService,
             NoteInteractionService noteInteractionService,
+            DocumentService documentService,
             GroupService groupService,
             FollowService followService
     ) {
         this.userRepository = userRepository;
         this.noteService = noteService;
         this.noteInteractionService = noteInteractionService;
+        this.documentService = documentService;
         this.groupService = groupService;
         this.followService = followService;
     }
@@ -108,6 +113,26 @@ public class DashboardController {
                 membersByGroup.put(g.getId(), groupService.getMembers(g.getId()));
             }
             model.addAttribute("membersByGroup", membersByGroup);
+            model.addAttribute("notes", List.of());
+            model.addAttribute("availableCategories", List.of());
+        } else if ("documents".equals(activeTab)) {
+            List<Document> myDocs = documentService.getMyDocuments(currentUser, trimmedQuery);
+            Map<Long, String> docDates = new HashMap<>();
+            Map<Long, String> docExts = new HashMap<>();
+            Map<Long, String> docSizes = new HashMap<>();
+            for (Document d : myDocs) {
+                docDates.put(d.getId(), d.getCreatedAt() != null ? DATE_FORMATTER.format(d.getCreatedAt()) : "");
+                docExts.put(d.getId(), extractExt(d.getOriginalFilename()));
+                docSizes.put(d.getId(), formatSize(d.getFileSize()));
+            }
+            List<User> recipients = userRepository.findAll().stream()
+                    .filter(u -> !Objects.equals(u.getId(), currentUser.getId()))
+                    .toList();
+            model.addAttribute("myDocuments", myDocs);
+            model.addAttribute("docDateByDocId", docDates);
+            model.addAttribute("docExtByDocId", docExts);
+            model.addAttribute("docSizeByDocId", docSizes);
+            model.addAttribute("availableRecipients", recipients);
             model.addAttribute("notes", List.of());
             model.addAttribute("availableCategories", List.of());
         } else if ("requests".equals(activeTab)) {
@@ -200,9 +225,24 @@ public class DashboardController {
             case "saved" -> noteInteractionService.getSavedNotes(user, query);
             case "liked" -> noteInteractionService.getLikedNotes(user, query);
             case "group" -> noteService.getGroupFeedNotes(user, query);
-            case "all", "private", "public", "documents", "archive" -> noteService.getMyNotes(user, tab, query);
+            case "all", "private", "public", "archive" -> noteService.getMyNotes(user, tab, query);
             default -> List.of();
         };
+    }
+
+    private String extractExt(String filename) {
+        if (filename != null && filename.contains(".")) {
+            String ext = filename.substring(filename.lastIndexOf('.') + 1).toUpperCase(Locale.ROOT);
+            return ext.length() > 4 ? ext.substring(0, 4) : ext;
+        }
+        return "BELGE";
+    }
+
+    private String formatSize(long bytes) {
+        if (bytes < 1024) return bytes + " B";
+        long kb = bytes / 1024;
+        if (kb < 1024) return kb + " KB";
+        return String.format(Locale.ROOT, "%.1f MB", kb / 1024.0);
     }
 
     private String buildCurrentUrl(String tab, String query, String cat, String sort) {
@@ -246,6 +286,9 @@ public class DashboardController {
     private String resolveSearchPlaceholder(String tab) {
         if ("people".equals(tab)) {
             return "@kullanıcıadı ile kişi ara...";
+        }
+        if ("documents".equals(tab)) {
+            return "Belge adı, türü veya dosya adıyla ara...";
         }
         if ("discover".equals(tab) || "following".equals(tab) || "saved".equals(tab) || "liked".equals(tab)) {
             return "@kullanıcıadı, başlık, kategori veya etiket ile ara...";

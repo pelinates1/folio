@@ -2483,6 +2483,25 @@ input::-ms-clear {
     to { transform: rotate(360deg); }
 }
 
+/* Dedicated Documents Section */
+.documents-section {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+}
+
+.docs-group {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.docs-heading {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--primary-dark);
+}
+
 @media (max-width: 740px) {
     .wa-hero-banner,
     .wa-feature-grid {

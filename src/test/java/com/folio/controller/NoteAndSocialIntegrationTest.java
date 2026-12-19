@@ -4,6 +4,8 @@ import com.folio.model.FollowStatus;
 import com.folio.model.Note;
 import com.folio.model.User;
 import com.folio.model.UserFollow;
+import com.folio.repository.DocumentRepository;
+import com.folio.repository.DocumentShareRepository;
 import com.folio.repository.GroupMemberRepository;
 import com.folio.repository.NoteLikeRepository;
 import com.folio.repository.NoteRepository;
@@ -51,6 +53,12 @@ class NoteAndSocialIntegrationTest {
     private UserRepository userRepository;
 
     @Autowired
+    private DocumentShareRepository documentShareRepository;
+
+    @Autowired
+    private DocumentRepository documentRepository;
+
+    @Autowired
     private NoteRepository noteRepository;
 
     @Autowired
@@ -73,6 +81,8 @@ class NoteAndSocialIntegrationTest {
 
     @BeforeEach
     void setUp() {
+        documentShareRepository.deleteAll();
+        documentRepository.deleteAll();
         noteLikeRepository.deleteAll();
         noteSaveRepository.deleteAll();
         noteRepository.deleteAll();
@@ -321,7 +331,7 @@ class NoteAndSocialIntegrationTest {
 
         mockMvc.perform(get("/dashboard?tab=documents").with(user("alice")))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Alice Kendi Notu")));
+                .andExpect(content().string(not(containsString("Alice Kendi Notu"))));
 
         mockMvc.perform(get("/profile").with(user("alice")))
                 .andExpect(status().isOk())
