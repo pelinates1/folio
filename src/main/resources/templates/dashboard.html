@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title th:text="${sectionTitle} + ' - FOLİO'">FOLİO</title>
-    <link rel="stylesheet" th:href="@{/css/style.css(v=34)}">
+    <link rel="stylesheet" th:href="@{/css/style.css(v=40)}">
 </head>
 <body class="app-body">
 <!-- X-Style Top Header -->
@@ -20,21 +20,37 @@
         <div class="x-header-spacer" aria-hidden="true"></div>
     </div>
 
-    <!-- Section Header Strip for Drawer Views -->
-    <div class="x-section-strip" th:unless="${activeTab == 'discover' or activeTab == 'following' or activeTab == 'people'}">
-        <h1 th:text="${sectionTitle}">Bölüm</h1>
+    <!-- Section Header Strip for All Views (Clean White + Thin Wave Line) -->
+    <div class="x-section-strip x-section-strip-wave">
+        <h1 th:text="${sectionTitle}">Ana Sayfa</h1>
+        <svg class="x-section-wave-line" viewBox="0 0 1200 16" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0,8 C280,16 540,0 860,10 C1020,15 1120,4 1200,8" fill="none" stroke="url(#folioSectionWaveGrad)" stroke-width="2.5"/>
+            <defs>
+                <linearGradient id="folioSectionWaveGrad" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#1e1b4b"/>
+                    <stop offset="50%" stop-color="#7c3aed"/>
+                    <stop offset="100%" stop-color="#c4b5fd"/>
+                </linearGradient>
+            </defs>
+        </svg>
     </div>
 </header>
 
 <!-- Slide-Out Left Drawer -->
 <div id="x-drawer-backdrop" class="x-drawer-backdrop"></div>
-<aside id="x-drawer" class="x-drawer" aria-hidden="true">
-    <div class="x-drawer-head">
+<aside id="x-drawer" class="x-drawer x-drawer-wave" aria-hidden="true">
+    <div class="x-drawer-wave-cover">
+        <button type="button" id="drawer-close-btn" class="x-drawer-close x-drawer-close-wave" aria-label="Menüyü kapat">&times;</button>
+        <svg viewBox="0 0 320 26" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0,12 C90,28 210,-4 320,16 L320,26 L0,26 Z" fill="#ffffff"/>
+        </svg>
+    </div>
+
+    <div class="x-drawer-head x-drawer-head-wave">
         <a th:href="@{'/users/' + ${username}}" class="x-drawer-profile-link" title="Profilim">
-            <img th:if="${avatarUrl}" th:src="${avatarUrl}" alt="Profil fotoğrafı" class="avatar-img avatar-img-lg">
-            <span th:unless="${avatarUrl}" class="avatar-circle avatar-lg" th:text="${userInitial}">P</span>
+            <img th:if="${avatarUrl}" th:src="${avatarUrl}" alt="Profil fotoğrafı" class="avatar-img avatar-img-lg x-drawer-avatar-wave">
+            <span th:unless="${avatarUrl}" class="avatar-circle avatar-lg x-drawer-avatar-wave" th:text="${userInitial}">P</span>
         </a>
-        <button type="button" id="drawer-close-btn" class="x-drawer-close" aria-label="Menüyü kapat">&times;</button>
     </div>
 
     <div class="x-drawer-identity">
@@ -50,7 +66,7 @@
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
             <span>Ana Sayfa</span>
         </a>
-        <a href="/dashboard?tab=all" class="x-drawer-item" th:classappend="${activeTab == 'all'} ? ' active'">
+        <a href="/dashboard?tab=private" class="x-drawer-item" th:classappend="${activeTab == 'all' or activeTab == 'private' or activeTab == 'group' or activeTab == 'public'} ? ' active'">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
             <span>Notlarım</span>
         </a>
@@ -61,18 +77,6 @@
         <a href="/dashboard?tab=messages" class="x-drawer-item" th:classappend="${activeTab == 'messages'} ? ' active'">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
             <span>Mesajlar</span>
-        </a>
-        <a href="/dashboard?tab=private" class="x-drawer-item" th:classappend="${activeTab == 'private'} ? ' active'">
-            <span class="nav-dot dot-red"></span>
-            <span>Kişisel</span>
-        </a>
-        <a href="/dashboard?tab=group" class="x-drawer-item" th:classappend="${activeTab == 'group'} ? ' active'">
-            <span class="nav-dot dot-yellow"></span>
-            <span>Grup İçi</span>
-        </a>
-        <a href="/dashboard?tab=public" class="x-drawer-item" th:classappend="${activeTab == 'public'} ? ' active'">
-            <span class="nav-dot dot-green"></span>
-            <span>Herkese Açık</span>
         </a>
         <a href="/dashboard?tab=liked" class="x-drawer-item" th:classappend="${activeTab == 'liked'} ? ' active'">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
@@ -122,7 +126,7 @@
 </aside>
 
 <!-- Full-Screen Main Content -->
-<main class="x-main" th:classappend="${activeTab == 'messages'} ? ' x-main-messages' : (${activeTab == 'discover' or activeTab == 'following' or activeTab == 'people'} ? ' x-main-has-dock' : '')">
+<main class="x-main" th:classappend="${activeTab == 'messages'} ? ' x-main-messages' : (${activeTab == 'discover' or activeTab == 'following' or activeTab == 'people' or activeTab == 'all' or activeTab == 'private' or activeTab == 'group' or activeTab == 'public'} ? ' x-main-has-dock' : '')">
     <div class="alert alert-error" th:if="${flashError}" th:text="${flashError}">Hata</div>
     <div class="alert alert-success" th:if="${flashSuccess}" th:text="${flashSuccess}">Başarılı</div>
 
@@ -461,7 +465,7 @@
 
             <div class="chat-thread">
                 <th:block th:if="${selectedPeer != null}">
-                    <div class="chat-thread-head">
+                    <div class="chat-thread-head chat-thread-head-wave">
                         <a th:href="@{'/users/' + ${selectedPeer.username}}" class="person-link">
                             <span class="avatar-circle avatar-xs" th:text="${selectedPeer.displayInitial}">U</span>
                             <div class="post-author-meta">
@@ -469,6 +473,9 @@
                                 <small th:text="'@' + ${selectedPeer.username}">@kullanici</small>
                             </div>
                         </a>
+                        <svg class="chat-head-wave-svg" viewBox="0 0 800 18" preserveAspectRatio="none" aria-hidden="true">
+                            <path d="M0,8 C220,20 480,-4 800,10 L800,18 L0,18 Z" fill="#f8fafc"/>
+                        </svg>
                     </div>
 
                     <div class="chat-messages-body">
@@ -688,8 +695,40 @@
     </a>
 </nav>
 
+<!-- Fixed Water-Wave Dark Indigo Bottom Navigation Bar (Notlarım Views) -->
+<nav class="folio-wave-dock"
+     th:if="${activeTab == 'all' or activeTab == 'private' or activeTab == 'group' or activeTab == 'public'}"
+     aria-label="Notlarım kategorileri">
+    <div class="wave-dock-crest"
+         th:style="${activeTab == 'group'} ? 'transform: translateX(100%)' : (${activeTab == 'public'} ? 'transform: translateX(200%)' : 'transform: translateX(0%)')"
+         aria-hidden="true">
+        <svg viewBox="0 0 176 28" preserveAspectRatio="none">
+            <path d="M0,28 C40,28 52,2 88,2 C124,2 136,28 176,28 Z" fill="#1e1b4b" stroke="rgba(167,139,250,0.45)" stroke-width="1.5"/>
+            <rect x="0" y="25.5" width="176" height="4" fill="#1e1b4b"/>
+        </svg>
+    </div>
+    <a href="/dashboard?tab=private" class="wave-dock-tab" th:classappend="${activeTab == 'private' or activeTab == 'all'} ? ' is-active'">
+        <span class="wave-dock-icon" aria-hidden="true">
+            <span class="nav-dot dot-red"></span>
+        </span>
+        <span class="wave-dock-label">Kişisel</span>
+    </a>
+    <a href="/dashboard?tab=group" class="wave-dock-tab" th:classappend="${activeTab == 'group'} ? ' is-active'">
+        <span class="wave-dock-icon" aria-hidden="true">
+            <span class="nav-dot dot-yellow"></span>
+        </span>
+        <span class="wave-dock-label">Grup İçi</span>
+    </a>
+    <a href="/dashboard?tab=public" class="wave-dock-tab" th:classappend="${activeTab == 'public'} ? ' is-active'">
+        <span class="wave-dock-icon" aria-hidden="true">
+            <span class="nav-dot dot-green"></span>
+        </span>
+        <span class="wave-dock-label">Herkese Açık</span>
+    </a>
+</nav>
+
 <!-- Floating "+" Compose Button (Notes & Study Groups) -->
-<button type="button" id="open-compose-btn" class="fab-compose"
+<button type="button" id="open-compose-btn" class="fab-compose fab-compose-above-dock"
         th:if="${activeTab == 'all' or activeTab == 'private' or activeTab == 'group' or activeTab == 'public'}"
         aria-label="Yeni not ekle" title="Yeni not ekle">+</button>
 

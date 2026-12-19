@@ -3439,3 +3439,200 @@ input::-ms-clear {
         padding: 32px 22px;
     }
 }
+
+/* Left Drawer Option 1: Water-Wave Cover + Crisp White List */
+.x-drawer.x-drawer-wave {
+    padding-top: 0;
+    background: #ffffff;
+}
+
+.x-drawer-wave-cover {
+    position: relative;
+    height: 86px;
+    margin: 0 -18px;
+    background: linear-gradient(125deg, #1e1b4b 0%, #4c1d95 55%, #7c3aed 100%);
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+.x-drawer-wave-cover svg {
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    width: 100%;
+    height: 24px;
+    display: block;
+}
+
+.x-drawer-close.x-drawer-close-wave {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 3;
+}
+
+.x-drawer-close.x-drawer-close-wave:hover {
+    background: rgba(255, 255, 255, 0.28);
+    color: #ffffff;
+}
+
+.x-drawer-head.x-drawer-head-wave {
+    margin: -30px 0 6px;
+    padding: 0;
+    position: relative;
+    z-index: 2;
+}
+
+.x-drawer-avatar-wave {
+    border: 4px solid #ffffff !important;
+    box-shadow: 0 6px 16px rgba(30, 27, 75, 0.22);
+}
+
+.x-drawer.x-drawer-wave .x-drawer-identity {
+    padding-bottom: 14px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.x-drawer.x-drawer-wave .x-drawer-item.active {
+    background: #f3e8ff;
+    color: #5b21b6;
+    font-weight: 800;
+}
+
+/* Option 3: Clean White Section Header + Thin Water-Wave Line & Top-Accent Cards */
+.x-section-strip.x-section-strip-wave {
+    position: relative;
+    background: #ffffff;
+    border-bottom: none;
+    padding: 14px 28px 20px;
+}
+
+.x-section-strip.x-section-strip-wave h1 {
+    color: #1e1b4b;
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+}
+
+.x-section-wave-line {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 14px;
+    display: block;
+    pointer-events: none;
+}
+
+.note-post.note-post-vibrant,
+.groups-grid .panel-card,
+.requests-section .panel-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-left: 1px solid #e2e8f0;
+    border-top: 3px solid #7c3aed;
+    box-shadow: 0 8px 22px rgba(30, 27, 75, 0.06);
+}
+
+.note-post.note-post-vibrant:hover,
+.groups-grid .panel-card:hover,
+.requests-section .panel-card:hover {
+    border-color: #d8ccff;
+    border-top-color: #6d28d9;
+    box-shadow: 0 12px 26px rgba(30, 27, 75, 0.09);
+}
+
+.fab-add-btn {
+    background: linear-gradient(135deg, #1e1b4b 0%, #7c3aed 100%);
+    box-shadow: 0 10px 24px rgba(30, 27, 75, 0.32);
+}
+
+/* Messages Option 2: Deep Indigo-Purple Wave Thread Header */
+.chat-thread-head.chat-thread-head-wave {
+    position: relative;
+    background: linear-gradient(125deg, #1e1b4b 0%, #4c1d95 58%, #7c3aed 100%);
+    border-bottom: none;
+    padding: 14px 20px 26px;
+}
+
+.chat-thread-head.chat-thread-head-wave .person-link strong {
+    color: #ffffff;
+}
+
+.chat-thread-head.chat-thread-head-wave .person-link small {
+    color: #ddd6fe;
+}
+
+.chat-thread-head.chat-thread-head-wave .avatar-circle {
+    border: 2px solid rgba(196, 181, 253, 0.55);
+}
+
+.chat-head-wave-svg {
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    width: 100%;
+    height: 15px;
+    display: block;
+    pointer-events: none;
+}
+
+.chat-messages-body {
+    background: #f8fafc;
+}
+
+/* Profile Notlar / Belgeler Tabs in Deep Indigo-Purple */
+.profile-tab-btn {
+    color: #4c1d95;
+    opacity: 0.72;
+}
+
+.profile-tab-btn:hover {
+    color: #1e1b4b;
+    opacity: 1;
+    background: #f5f3ff;
+}
+
+.profile-tab-btn.is-active {
+    color: #1e1b4b;
+    opacity: 1;
+    border-bottom-color: #312e81;
+}
+
+.profile-tab-count {
+    background: #ede9fe;
+    color: #312e81;
+}
+
+.profile-tab-btn.is-active .profile-tab-count {
+    background: #1e1b4b;
+    color: #ffffff;
+}
+
+/* Settings Option 1: Matching Top-Accent White Cards */
+.profile-container .profile-card:not(.profile-hero-card) {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-top: 3px solid #7c3aed;
+    box-shadow: 0 8px 22px rgba(30, 27, 75, 0.06);
+}
+
+/* Lift "+" FAB cleanly above the fixed Notlarım Water-Wave Bottom Dock */
+.fab-compose {
+    background: linear-gradient(135deg, #1e1b4b 0%, #7c3aed 100%);
+    box-shadow: 0 10px 24px rgba(30, 27, 75, 0.34);
+}
+
+.fab-compose.fab-compose-above-dock {
+    bottom: 92px;
+}

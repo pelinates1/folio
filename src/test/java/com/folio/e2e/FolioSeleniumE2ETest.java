@@ -178,7 +178,7 @@ class FolioSeleniumE2ETest {
         driver.findElement(By.cssSelector("button[type='submit']")).click();
 
         wait.until(ExpectedConditions.urlContains("/dashboard"));
-        assertTrue(driver.getPageSource().contains("Keşfet"));
+        assertTrue(driver.getPageSource().contains("Ana Sayfa"));
         assertTrue(driver.getPageSource().contains("Takip Edilenler"));
         assertTrue(driver.getPageSource().contains("Takip Edebileceğin Kişiler"));
     }

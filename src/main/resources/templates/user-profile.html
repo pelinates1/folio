@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title th:text="'@' + ${targetUser.username} + ' - FOLİO'">Profil - FOLİO</title>
-    <link rel="stylesheet" th:href="@{/css/style.css(v=35)}">
+    <link rel="stylesheet" th:href="@{/css/style.css(v=40)}">
 </head>
 <body class="app-body">
 <header class="x-header">
@@ -21,13 +21,19 @@
 </header>
 
 <div id="x-drawer-backdrop" class="x-drawer-backdrop"></div>
-<aside id="x-drawer" class="x-drawer" aria-hidden="true">
-    <div class="x-drawer-head">
+<aside id="x-drawer" class="x-drawer x-drawer-wave" aria-hidden="true">
+    <div class="x-drawer-wave-cover">
+        <button type="button" id="drawer-close-btn" class="x-drawer-close x-drawer-close-wave" aria-label="Menüyü kapat">&times;</button>
+        <svg viewBox="0 0 320 26" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0,12 C90,28 210,-4 320,16 L320,26 L0,26 Z" fill="#ffffff"/>
+        </svg>
+    </div>
+
+    <div class="x-drawer-head x-drawer-head-wave">
         <a th:href="@{'/users/' + ${username}}" class="x-drawer-profile-link" title="Profilim">
-            <img th:if="${avatarUrl}" th:src="${avatarUrl}" alt="Profil fotoğrafı" class="avatar-img avatar-img-lg">
-            <span th:unless="${avatarUrl}" class="avatar-circle avatar-lg" th:text="${userInitial}">P</span>
+            <img th:if="${avatarUrl}" th:src="${avatarUrl}" alt="Profil fotoğrafı" class="avatar-img avatar-img-lg x-drawer-avatar-wave">
+            <span th:unless="${avatarUrl}" class="avatar-circle avatar-lg x-drawer-avatar-wave" th:text="${userInitial}">P</span>
         </a>
-        <button type="button" id="drawer-close-btn" class="x-drawer-close" aria-label="Menüyü kapat">&times;</button>
     </div>
 
     <div class="x-drawer-identity">
@@ -40,7 +46,7 @@
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
             <span>Ana Sayfa</span>
         </a>
-        <a href="/dashboard?tab=all" class="x-drawer-item">
+        <a href="/dashboard?tab=private" class="x-drawer-item">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
             <span>Notlarım</span>
         </a>
@@ -51,18 +57,6 @@
         <a href="/dashboard?tab=messages" class="x-drawer-item">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
             <span>Mesajlar</span>
-        </a>
-        <a href="/dashboard?tab=private" class="x-drawer-item">
-            <span class="nav-dot dot-red"></span>
-            <span>Kişisel</span>
-        </a>
-        <a href="/dashboard?tab=group" class="x-drawer-item">
-            <span class="nav-dot dot-yellow"></span>
-            <span>Grup İçi</span>
-        </a>
-        <a href="/dashboard?tab=public" class="x-drawer-item">
-            <span class="nav-dot dot-green"></span>
-            <span>Herkese Açık</span>
         </a>
         <a href="/dashboard?tab=liked" class="x-drawer-item">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
@@ -116,19 +110,25 @@
         <div class="alert alert-error" th:if="${flashError}" th:text="${flashError}">Hata</div>
         <div class="alert alert-success" th:if="${flashSuccess}" th:text="${flashSuccess}">Başarılı</div>
 
-        <section class="profile-card">
-            <div class="user-profile-top">
-                <div class="profile-summary">
-                    <img th:if="${targetAvatarUrl}" th:src="${targetAvatarUrl}" alt="Profil fotoğrafı" class="avatar-img avatar-img-lg">
-                    <span th:unless="${targetAvatarUrl}" class="avatar-circle avatar-lg" th:text="${targetInitial}">U</span>
-                    <div>
+        <section class="profile-card profile-hero-card">
+            <div class="profile-wave-cover" aria-hidden="true">
+                <svg viewBox="0 0 1200 34" preserveAspectRatio="none">
+                    <path d="M0,16 Q300,34 600,16 T1200,16 L1200,34 L0,34 Z" fill="#ffffff"/>
+                </svg>
+            </div>
+            <div class="user-profile-top profile-hero-body">
+                <div class="profile-hero-left">
+                    <img th:if="${targetAvatarUrl}" th:src="${targetAvatarUrl}" alt="Profil fotoğrafı" class="avatar-img profile-hero-avatar">
+                    <span th:unless="${targetAvatarUrl}" class="avatar-circle profile-hero-avatar" th:text="${targetInitial}">U</span>
+                    <div class="profile-hero-meta">
                         <h1>
                             <span th:text="${targetUser.displayName}">Ad Soyad</span>
                             <span th:if="${targetUser.privateAccount}" title="Gizli hesap">&#128274;</span>
                         </h1>
-                        <p th:text="'@' + ${targetUser.username}">@kullanici</p>
-                        <div class="follow-stats">
-                            <span><strong th:text="${followingCount}">0</strong> Takip edilen</span>
+                        <p class="profile-hero-handle" th:text="'@' + ${targetUser.username}">@kullanici</p>
+                        <div class="follow-stats profile-hero-stats">
+                            <span><strong th:text="${followingCount}">0</strong> Takip Edilen</span>
+                            <span class="profile-stat-dot" aria-hidden="true"></span>
                             <span><strong th:text="${followerCount}">0</strong> Takipçi</span>
                         </div>
                     </div>

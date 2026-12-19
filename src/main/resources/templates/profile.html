@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ayarlar - FOLİO</title>
-    <link rel="stylesheet" th:href="@{/css/style.css(v=32)}">
+    <link rel="stylesheet" th:href="@{/css/style.css(v=40)}">
 </head>
 <body class="app-body">
 <header class="x-header">
@@ -18,16 +18,36 @@
 
         <div class="x-header-spacer" aria-hidden="true"></div>
     </div>
+
+    <div class="x-section-strip x-section-strip-wave">
+        <h1>Ayarlar</h1>
+        <svg class="x-section-wave-line" viewBox="0 0 1200 16" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0,8 C280,16 540,0 860,10 C1020,15 1120,4 1200,8" fill="none" stroke="url(#folioSettingsWaveGrad)" stroke-width="2.5"/>
+            <defs>
+                <linearGradient id="folioSettingsWaveGrad" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#1e1b4b"/>
+                    <stop offset="50%" stop-color="#7c3aed"/>
+                    <stop offset="100%" stop-color="#c4b5fd"/>
+                </linearGradient>
+            </defs>
+        </svg>
+    </div>
 </header>
 
 <div id="x-drawer-backdrop" class="x-drawer-backdrop"></div>
-<aside id="x-drawer" class="x-drawer" aria-hidden="true">
-    <div class="x-drawer-head">
+<aside id="x-drawer" class="x-drawer x-drawer-wave" aria-hidden="true">
+    <div class="x-drawer-wave-cover">
+        <button type="button" id="drawer-close-btn" class="x-drawer-close x-drawer-close-wave" aria-label="Menüyü kapat">&times;</button>
+        <svg viewBox="0 0 320 26" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0,12 C90,28 210,-4 320,16 L320,26 L0,26 Z" fill="#ffffff"/>
+        </svg>
+    </div>
+
+    <div class="x-drawer-head x-drawer-head-wave">
         <a th:href="@{'/users/' + ${username}}" class="x-drawer-profile-link" title="Profilim">
-            <img th:if="${avatarUrl}" th:src="${avatarUrl}" alt="Profil fotoğrafı" class="avatar-img avatar-img-lg">
-            <span th:unless="${avatarUrl}" class="avatar-circle avatar-lg" th:text="${userInitial}">P</span>
+            <img th:if="${avatarUrl}" th:src="${avatarUrl}" alt="Profil fotoğrafı" class="avatar-img avatar-img-lg x-drawer-avatar-wave">
+            <span th:unless="${avatarUrl}" class="avatar-circle avatar-lg x-drawer-avatar-wave" th:text="${userInitial}">P</span>
         </a>
-        <button type="button" id="drawer-close-btn" class="x-drawer-close" aria-label="Menüyü kapat">&times;</button>
     </div>
 
     <div class="x-drawer-identity">
@@ -40,7 +60,7 @@
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
             <span>Ana Sayfa</span>
         </a>
-        <a href="/dashboard?tab=all" class="x-drawer-item">
+        <a href="/dashboard?tab=private" class="x-drawer-item">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
             <span>Notlarım</span>
         </a>
@@ -51,18 +71,6 @@
         <a href="/dashboard?tab=messages" class="x-drawer-item">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
             <span>Mesajlar</span>
-        </a>
-        <a href="/dashboard?tab=private" class="x-drawer-item">
-            <span class="nav-dot dot-red"></span>
-            <span>Kişisel</span>
-        </a>
-        <a href="/dashboard?tab=group" class="x-drawer-item">
-            <span class="nav-dot dot-yellow"></span>
-            <span>Grup İçi</span>
-        </a>
-        <a href="/dashboard?tab=public" class="x-drawer-item">
-            <span class="nav-dot dot-green"></span>
-            <span>Herkese Açık</span>
         </a>
         <a href="/dashboard?tab=liked" class="x-drawer-item">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>

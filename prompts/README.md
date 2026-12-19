@@ -18,3 +18,4 @@ FOLİO projesini geliştirirken adım adım kullandığım prompt notları:
 - [14 - Profilim ve Ayarlar Sayfalarının Ayrılması](14-profilim-ve-ayarlar-ayrimi.md)
 - [15 - Ayarlar Sayfası Doğrulamaları ve Sadeleştirme](15-ayarlar-dogrulama-ve-sadelestirme.md)
 - [16 - Ana Sayfa ve Sabit Su Dalgası Alt Barı](16-ana-sayfa-alt-bari.md)
+- [17 - Tüm Sayfalarda Uyumlu Su Dalgası Tasarımı ve Notlarım Alt Barı](17-su-dalgasi-tasarim-yenilemesi.md)
