@@ -8,31 +8,35 @@ Bu doküman, FOLİO uygulamasının katmanlı mimarisini, veri modelini, görün
 
 ```mermaid
 flowchart TD
-    UI[Web Arayüzü - Thymeleaf / HTML / CSS] --> CTRL[Web & REST Controllers]
+    UI[Web Arayüzü - Thymeleaf / HTML / CSS / JS] --> CTRL[Web & REST Controllers]
     API[REST API İstemcileri / AI Agent] --> CTRL
-    CTRL --> SEC[Kimlik Doğrulama & Yetki Kontrolü]
-    SEC --> SRV[Service Katmanı - NoteService / GroupService / AccessPolicy]
+    CTRL --> SEC[Spring Security - Kimlik Doğrulama & CSRF]
+    SEC --> SRV[Service Katmanı - Note / Document / Message / Group / Follow / Auth]
     SRV --> REPO[Spring Data JPA Repositories]
-    SRV --> STOR[Belge Depolama Servisi]
-    REPO --> DB[(H2 / PostgreSQL)]
+    SRV --> STOR[FileStorageService - Belge & Avatar Depolama]
+    REPO --> DB[(H2 Veritabanı)]
 ```
 
 ---
 
 ## 2. Not Görünürlük ve Erişim Kontrolü Akışı
 
-FOLİO üzerinde her not/belge üç erişim seviyesinden birine sahiptir:
+FOLİO üzerinde her not üç erişim seviyesinden birine sahiptir:
 - `PRIVATE` (Kişisel): Yalnızca not sahibi görüntüleyebilir ve düzenleyebilir.
-- `GROUP` (Grup İçi): Not sahibi ve ilgili grubun üyeleri erişebilir.
-- `PUBLIC` (Herkese Açık): Sisteme giriş yapan tüm FOLİO kullanıcıları okuyabilir; yalnızca sahibi düzenleyebilir/arşivleyebilir/silebilir.
+- `GROUP` (Grup İçi): Not sahibi ve ilgili çalışma grubunun üyeleri erişebilir.
+- `PUBLIC` (Herkese Açık): Herkese açık hesaplarda tüm kullanıcılar, Gizli Hesaplarda ise onaylı takipçiler okuyabilir; yalnızca sahibi düzenleyebilir/arşivleyebilir/silebilir.
 
 ```mermaid
 flowchart TD
     REQ[Not Görüntüleme İsteği] --> VIS{Görünürlük Tipi?}
-    VIS -->|PUBLIC| ALLOW[Erişime İzin Ver - Salt Okunur]
+    VIS -->|PUBLIC| PRIV{Sahip Hesabı Gizli mi?}
+    PRIV -->|Hayır| ALLOW[Erişime İzin Ver - Salt Okunur]
+    PRIV -->|Evet| FOL{Onaylı Takipçi veya Sahip mi?}
+    FOL -->|Evet| ALLOW
+    FOL -->|Hayır| DENY[403 Forbidden]
     VIS -->|PRIVATE| OWN{İstek Sahibi == Not Sahibi?}
     OWN -->|Evet| ALLOW_EDIT[Tam Erişim Ver]
-    OWN -->|Hayır| DENY[403 Forbidden]
+    OWN -->|Hayır| DENY
     VIS -->|GROUP| MEM{Kullanıcı Grup Üyesi veya Sahip mi?}
     MEM -->|Evet| ALLOW_GRP[Grup Erişimi Ver]
     MEM -->|Hayır| DENY
@@ -45,6 +49,9 @@ flowchart TD
 ```mermaid
 erDiagram
     USER ||--o{ NOTE : owns
+    USER ||--o{ DOCUMENT : uploads
+    USER ||--o{ MESSAGE : sends_or_receives
+    USER ||--o{ FOLLOW : follows
     USER ||--o{ GROUP_MEMBER : joins
     STUDY_GROUP ||--o{ GROUP_MEMBER : contains
     STUDY_GROUP ||--o{ NOTE : shares
@@ -52,7 +59,10 @@ erDiagram
     USER {
         Long id PK
         String username UK
+        String fullName
         String passwordHash
+        String avatarFilename
+        Boolean privateAccount
         LocalDateTime createdAt
     }
 
@@ -85,6 +95,34 @@ erDiagram
         Long groupId FK
         LocalDateTime updatedAt
     }
+
+    DOCUMENT {
+        Long id PK
+        String title
+        String category
+        String visibility
+        String originalFilename
+        String storedFilename
+        Long ownerId FK
+        LocalDateTime createdAt
+    }
+
+    MESSAGE {
+        Long id PK
+        Long senderId FK
+        Long recipientId FK
+        Text content
+        Long documentId FK
+        String attachmentName
+        LocalDateTime createdAt
+    }
+
+    FOLLOW {
+        Long id PK
+        Long followerId FK
+        Long followingId FK
+        String status
+    }
 ```
 
 ---
@@ -97,19 +135,19 @@ sequenceDiagram
     participant GH as GitHub Repo
     participant CI as GitHub Actions
     participant Tests as JUnit + Integration + Selenium
-    participant AI as AI Test Agent (LLM)
-    participant Prod as Deploy Ortamı
+    participant AI as AI Test Agent (Python)
+    participant Prod as Deploy & Verify
 
     Dev->>GH: git push (main)
     GH->>CI: Pipeline Tetiklenir
     CI->>Tests: 1. Unit Test (JUnit 5)
     Tests-->>CI: Başarılı
-    CI->>Tests: 2. Integration Test (MockMvc + DB)
+    CI->>Tests: 2. Integration Test (MockMvc + H2)
     Tests-->>CI: Başarılı
-    CI->>Tests: 3. E2E Test (Selenium Headless)
+    CI->>Tests: 3. E2E Test (Selenium Headless Chrome)
     Tests-->>CI: Başarılı
-    CI->>AI: 4. Gereksinimler + Test Sonuçları + Çalışan Uygulama
-    AI->>AI: Eksik Senaryo Üret, Çalıştır, Log Analiz Et
+    CI->>AI: 4. Gereksinimler + Test Sonuçları + Canlı Uygulama
+    AI->>AI: 8 Dinamik Senaryo Çalıştır, Log Analiz Et, Raporla
     AI-->>CI: Kritik Hata Yok & Rapor Üretildi
-    CI->>Prod: 5. Build & Deploy + Health Check
+    CI->>Prod: 5. Build & Package + Health Check
 ```
