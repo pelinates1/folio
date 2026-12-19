@@ -277,7 +277,7 @@ def execute_dynamic_scenarios(base_url: str) -> List[ScenarioResult]:
             "/login",
             {"_csrf": login_csrf, "username": user_a, "password": password},
         )
-        if "/dashboard" not in final_url2 or code2 != 200 or "Keşfet" not in dash_body:
+        if "/dashboard" not in final_url2 or code2 != 200 or "Ana Sayfa" not in dash_body:
             return False, f"Giris basarisiz: {final_url2} (HTTP {code2})"
         return True, f"Dinamik kullanici (@{user_a}) kayit oldu ve /dashboard oturumu acildi."
 
@@ -376,7 +376,7 @@ def execute_dynamic_scenarios(base_url: str) -> List[ScenarioResult]:
             return False, f"Var olmayan profil icin 404 beklenirken HTTP {code_404} dondu."
 
         code_tab, _, body_tab = session_a.get("/dashboard?tab=gecersiz_sekme_xyz")
-        if code_tab != 200 or "Keşfet" not in body_tab:
+        if code_tab != 200 or "Ana Sayfa" not in body_tab:
             return False, f"Gecersiz sekme parametresi guvenli sekilde varsayilana donmedi (HTTP {code_tab})."
 
         return True, "Var olmayan profil (HTTP 404) ve gecersiz sekme parametresi (HTTP 200 fallback) dogru islendi."
