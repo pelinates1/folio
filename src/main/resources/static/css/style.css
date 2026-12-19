@@ -3636,3 +3636,121 @@ input::-ms-clear {
 .fab-compose.fab-compose-above-dock {
     bottom: 92px;
 }
+
+/* Help Center (/yardim) */
+.help-main {
+    max-width: 1060px;
+}
+
+.help-search-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #ffffff;
+    border: 1.5px solid #d8ccff;
+    border-radius: 999px;
+    padding: 11px 18px;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 14px rgba(30, 27, 75, 0.05);
+    color: #5b21b6;
+}
+
+.help-search-box input {
+    border: none;
+    outline: none;
+    flex: 1;
+    font-family: inherit;
+    font-size: 0.95rem;
+    color: var(--text);
+    background: transparent;
+}
+
+.help-cat-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+.help-cat-tab {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    color: #334155;
+    font-family: inherit;
+    font-size: 0.86rem;
+    font-weight: 700;
+    padding: 8px 15px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.help-cat-tab:hover {
+    border-color: #c4b5fd;
+    color: #1e1b4b;
+}
+
+.help-cat-tab.is-active {
+    background: #1e1b4b;
+    color: #ffffff;
+    border-color: #1e1b4b;
+}
+
+.help-faq-heading {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #1e1b4b;
+    margin-bottom: 12px;
+}
+
+.help-faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+}
+
+.help-faq-item {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-top: 3px solid #7c3aed;
+    border-radius: 15px;
+    padding: 15px 20px;
+    box-shadow: 0 6px 18px rgba(30, 27, 75, 0.05);
+}
+
+.help-faq-item summary {
+    list-style: none;
+    cursor: pointer;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #1e1b4b;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.help-faq-item summary::-webkit-details-marker {
+    display: none;
+}
+
+.help-faq-item summary::after {
+    content: "+";
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #7c3aed;
+    flex-shrink: 0;
+}
+
+.help-faq-item[open] summary::after {
+    content: "−";
+}
+
+.help-faq-item p {
+    margin-top: 11px;
+    padding-top: 11px;
+    border-top: 1px solid #f1f5f9;
+    font-size: 0.91rem;
+    color: #475569;
+    line-height: 1.58;
+}

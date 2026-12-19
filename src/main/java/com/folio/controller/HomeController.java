@@ -1,5 +1,8 @@
 package com.folio.controller;
 
+import com.folio.model.User;
+import com.folio.repository.UserRepository;
+import java.util.Locale;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -8,6 +11,12 @@ import org.springframework.web.bind.annotation.GetMapping;
 
 @Controller
 public class HomeController {
+
+    private final UserRepository userRepository;
+
+    public HomeController(UserRepository userRepository) {
+        this.userRepository = userRepository;
+    }
 
     @GetMapping("/")
     public String home(Authentication authentication, Model model) {
@@ -18,9 +27,8 @@ public class HomeController {
     @GetMapping("/yardim")
     public String helpPage(Authentication authentication, Model model) {
         addAuthAttributes(authentication, model);
-        model.addAttribute("pageTitle", "Yardım ve Kullanım Rehberi");
-        model.addAttribute("pageDescription", "FOLİO hesabınızı oluşturduktan sonra not ve belgelerinizi Kişisel, Grup İçi veya Herkese Açık olarak kaydedebilir, arayabilir, arşivleyebilir veya silebilirsiniz.");
-        return "info";
+        model.addAttribute("pageTitle", "Yardım Merkezi");
+        return "help";
     }
 
     @GetMapping("/kosullar")
@@ -38,7 +46,18 @@ public class HomeController {
 
         model.addAttribute("authenticated", authenticated);
         if (authenticated) {
-            model.addAttribute("username", authentication.getName());
+            String username = authentication.getName();
+            model.addAttribute("username", username);
+            userRepository.findByUsernameLower(username.toLowerCase(Locale.ROOT)).ifPresent(user -> populateDrawerUser(user, model));
+        }
+    }
+
+    private void populateDrawerUser(User user, Model model) {
+        model.addAttribute("displayName", user.getDisplayName());
+        model.addAttribute("userInitial", user.getDisplayInitial());
+        model.addAttribute("isPrivateAccount", user.isPrivateAccount());
+        if (user.getAvatarFilename() != null && !user.getAvatarFilename().isBlank()) {
+            model.addAttribute("avatarUrl", "/profile/avatar/" + user.getUsername());
         }
     }
 }
