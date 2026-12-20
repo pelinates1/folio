@@ -56,22 +56,32 @@ class LLMClient:
         )
 
     def _call_gemini(self, api_key: str, system_prompt: str, user_prompt: str) -> Optional[LLMResult]:
-        model = os.getenv("GEMINI_MODEL", "gemini-2.0-flash")
-        url = (
-            f"https://generativelanguage.googleapis.com/v1beta/models/"
-            f"{model}:generateContent?key={api_key}"
-        )
+        custom_model = os.getenv("GEMINI_MODEL", "").strip()
+        models = [custom_model] if custom_model else [
+            "gemini-2.5-flash",
+            "gemini-2.5-flash-lite",
+            "gemini-2.0-flash",
+        ]
         payload = {
             "system_instruction": {"parts": [{"text": system_prompt}]},
             "contents": [{"parts": [{"text": user_prompt}]}],
             "generationConfig": {"temperature": 0.2, "maxOutputTokens": 900},
         }
-        try:
-            data = self._post_json(url, payload, headers={"Content-Type": "application/json"})
-            text = data["candidates"][0]["content"]["parts"][0]["text"].strip()
-            return LLMResult(provider="Google Gemini API", model=model, content=text, live_llm=True)
-        except Exception:
-            return None
+        for model in models:
+            url = (
+                f"https://generativelanguage.googleapis.com/v1beta/models/"
+                f"{model}:generateContent?key={api_key}"
+            )
+            try:
+                data = self._post_json(url, payload, headers={"Content-Type": "application/json"})
+                text = data["candidates"][0]["content"]["parts"][0]["text"].strip()
+                return LLMResult(provider="Google Gemini API", model=model, content=text, live_llm=True)
+            except urllib.error.HTTPError as err:
+                body = err.read().decode("utf-8", errors="replace")[:200]
+                print(f"[AI-Agent] Gemini model '{model}' HTTP {err.code}: {body}", flush=True)
+            except Exception as err:
+                print(f"[AI-Agent] Gemini model '{model}' error: {type(err).__name__}", flush=True)
+        return None
 
     def _call_groq(self, api_key: str, system_prompt: str, user_prompt: str) -> Optional[LLMResult]:
         model = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
