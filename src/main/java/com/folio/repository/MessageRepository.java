@@ -25,4 +25,10 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
     List<Message> findAllForUser(@Param("uid") Long userId);
 
     void deleteByDocumentId(Long documentId);
+
+    long countByRecipientIdAndReadByRecipientFalse(Long recipientId);
+
+    long countBySenderIdAndRecipientIdAndReadByRecipientFalse(Long senderId, Long recipientId);
+
+    List<Message> findBySenderIdAndRecipientIdAndReadByRecipientFalse(Long senderId, Long recipientId);
 }

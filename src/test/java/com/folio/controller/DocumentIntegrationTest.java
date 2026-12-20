@@ -178,4 +178,105 @@ class DocumentIntegrationTest {
 
         assertEquals(0, documentRepository.count());
     }
+
+    @Test
+    void privateAccountPublicDocumentIsOnlyVisibleAndDownloadableByAcceptedFollowers() throws Exception {
+        // belge.sahibi turns account private
+        mockMvc.perform(post("/profile/privacy")
+                        .with(user("belge.sahibi"))
+                        .with(csrf())
+                        .param("privateAccount", "true"))
+                .andExpect(status().isOk());
+
+        // Uploads one PUBLIC and one PRIVATE document
+        MockMultipartFile publicPdf = new MockMultipartFile(
+                "file", "sertifika.pdf", "application/pdf", "%PDF-1.4 sertifika".getBytes()
+        );
+        MockMultipartFile privatePdf = new MockMultipartFile(
+                "file", "kimlik.pdf", "application/pdf", "%PDF-1.4 kimlik".getBytes()
+        );
+
+        mockMvc.perform(multipart("/documents")
+                        .file(publicPdf)
+                        .with(user("belge.sahibi"))
+                        .with(csrf())
+                        .param("title", "Gizli Hesap Herkese Açık Belge")
+                        .param("category", "Sertifika")
+                        .param("visibility", "PUBLIC"))
+                .andExpect(status().is3xxRedirection());
+
+        mockMvc.perform(multipart("/documents")
+                        .file(privatePdf)
+                        .with(user("belge.sahibi"))
+                        .with(csrf())
+                        .param("title", "Gizli Hesap Kişisel Belge")
+                        .param("category", "Kişisel")
+                        .param("visibility", "PRIVATE"))
+                .andExpect(status().is3xxRedirection());
+
+        Document publicDoc = documentRepository.findAll().stream()
+                .filter(d -> d.getTitle().equals("Gizli Hesap Herkese Açık Belge"))
+                .findFirst().orElseThrow();
+        Document privateDoc = documentRepository.findAll().stream()
+                .filter(d -> d.getTitle().equals("Gizli Hesap Kişisel Belge"))
+                .findFirst().orElseThrow();
+
+        // Non-follower (ucuncu.kisi) cannot see or download PUBLIC doc from a private account
+        mockMvc.perform(get("/users/belge.sahibi").with(user("ucuncu.kisi")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Bu hesap gizli")))
+                .andExpect(content().string(not(containsString("Gizli Hesap Herkese Açık Belge"))));
+
+        mockMvc.perform(get("/documents/" + publicDoc.getId() + "/download").with(user("ucuncu.kisi")))
+                .andExpect(status().isForbidden());
+
+        // Pending follow request still cannot see or download
+        mockMvc.perform(post("/users/belge.sahibi/follow")
+                        .with(user("ucuncu.kisi"))
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection());
+
+        mockMvc.perform(get("/documents/" + publicDoc.getId() + "/download").with(user("ucuncu.kisi")))
+                .andExpect(status().isForbidden());
+
+        // Owner accepts follow request -> follower can now see and download PUBLIC doc, but NOT PRIVATE doc
+        Long requestId = userFollowRepository.findAll().get(0).getId();
+        mockMvc.perform(post("/follow-requests/" + requestId + "/accept")
+                        .with(user("belge.sahibi"))
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection());
+
+        mockMvc.perform(get("/users/belge.sahibi").with(user("ucuncu.kisi")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Gizli Hesap Herkese Açık Belge")))
+                .andExpect(content().string(not(containsString("Gizli Hesap Kişisel Belge"))));
+
+        mockMvc.perform(get("/documents/" + publicDoc.getId() + "/download").with(user("ucuncu.kisi")))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/documents/" + privateDoc.getId() + "/download").with(user("ucuncu.kisi")))
+                .andExpect(status().isForbidden());
+
+        // alici.uye (still not following) remains blocked from private account's PUBLIC doc
+        mockMvc.perform(get("/documents/" + publicDoc.getId() + "/download").with(user("alici.uye")))
+                .andExpect(status().isForbidden());
+
+        // If owner switches back to public account, non-follower alici.uye can see & download PUBLIC doc, still not PRIVATE doc
+        mockMvc.perform(post("/profile/privacy")
+                        .with(user("belge.sahibi"))
+                        .with(csrf())
+                        .param("privateAccount", "false"))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/users/belge.sahibi").with(user("alici.uye")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Gizli Hesap Herkese Açık Belge")))
+                .andExpect(content().string(not(containsString("Gizli Hesap Kişisel Belge"))));
+
+        mockMvc.perform(get("/documents/" + publicDoc.getId() + "/download").with(user("alici.uye")))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/documents/" + privateDoc.getId() + "/download").with(user("alici.uye")))
+                .andExpect(status().isForbidden());
+    }
 }

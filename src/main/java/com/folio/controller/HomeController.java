@@ -2,6 +2,7 @@ package com.folio.controller;
 
 import com.folio.model.User;
 import com.folio.repository.UserRepository;
+import com.folio.service.MessageService;
 import java.util.Locale;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -13,9 +14,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 public class HomeController {
 
     private final UserRepository userRepository;
+    private final MessageService messageService;
 
-    public HomeController(UserRepository userRepository) {
+    public HomeController(UserRepository userRepository, MessageService messageService) {
         this.userRepository = userRepository;
+        this.messageService = messageService;
     }
 
     @GetMapping("/")
@@ -56,6 +59,7 @@ public class HomeController {
         model.addAttribute("displayName", user.getDisplayName());
         model.addAttribute("userInitial", user.getDisplayInitial());
         model.addAttribute("isPrivateAccount", user.isPrivateAccount());
+        model.addAttribute("unreadMessageCount", messageService.countUnreadMessages(user));
         if (user.getAvatarFilename() != null && !user.getAvatarFilename().isBlank()) {
             model.addAttribute("avatarUrl", "/profile/avatar/" + user.getUsername());
         }

@@ -24,6 +24,7 @@ public class DocumentService {
     private final DocumentShareRepository documentShareRepository;
     private final MessageRepository messageRepository;
     private final UserRepository userRepository;
+    private final FollowService followService;
     private final FileStorageService fileStorageService;
 
     public DocumentService(
@@ -31,12 +32,14 @@ public class DocumentService {
             DocumentShareRepository documentShareRepository,
             MessageRepository messageRepository,
             UserRepository userRepository,
+            FollowService followService,
             FileStorageService fileStorageService
     ) {
         this.documentRepository = documentRepository;
         this.documentShareRepository = documentShareRepository;
         this.messageRepository = messageRepository;
         this.userRepository = userRepository;
+        this.followService = followService;
         this.fileStorageService = fileStorageService;
     }
 
@@ -133,13 +136,28 @@ public class DocumentService {
     public Document getAuthorizedDocument(Long documentId, User viewer) {
         Document doc = documentRepository.findById(documentId)
                 .orElseThrow(() -> new IllegalArgumentException("Belge bulunamadı."));
-        boolean isOwner = Objects.equals(doc.getOwner().getId(), viewer.getId());
-        boolean isPublic = doc.getVisibility() == NoteVisibility.PUBLIC;
-        boolean isSharedWithViewer = documentShareRepository.existsByDocumentIdAndRecipientId(doc.getId(), viewer.getId());
-        if (!isOwner && !isPublic && !isSharedWithViewer) {
+        if (!canViewDocument(doc, viewer)) {
             throw new SecurityException("Bu belgeye erişim yetkiniz yok.");
         }
         return doc;
+    }
+
+    @Transactional(readOnly = true)
+    public boolean canViewDocument(Document doc, User viewer) {
+        if (doc == null || viewer == null || doc.getOwner() == null) {
+            return false;
+        }
+        if (Objects.equals(doc.getOwner().getId(), viewer.getId())) {
+            return true;
+        }
+        if (documentShareRepository.existsByDocumentIdAndRecipientId(doc.getId(), viewer.getId())) {
+            return true;
+        }
+        if (doc.getVisibility() == NoteVisibility.PUBLIC) {
+            return !doc.getOwner().isPrivateAccount()
+                    || followService.isAcceptedFollower(viewer.getId(), doc.getOwner().getId());
+        }
+        return false;
     }
 
     @Transactional(readOnly = true)
@@ -163,6 +181,21 @@ public class DocumentService {
     @Transactional(readOnly = true)
     public List<Document> getPublicDocumentsForUser(User owner) {
         return documentRepository.findByOwnerIdAndVisibilityOrderByCreatedAtDesc(owner.getId(), NoteVisibility.PUBLIC);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Document> getVisibleProfileDocuments(User profileOwner, User viewer) {
+        if (Objects.equals(profileOwner.getId(), viewer.getId())) {
+            return documentRepository.findByOwnerIdOrderByCreatedAtDesc(profileOwner.getId());
+        }
+        boolean canSee = !profileOwner.isPrivateAccount()
+                || followService.isAcceptedFollower(viewer.getId(), profileOwner.getId());
+        if (!canSee) {
+            return List.of();
+        }
+        return documentRepository.findByOwnerIdAndVisibilityOrderByCreatedAtDesc(
+                profileOwner.getId(), NoteVisibility.PUBLIC
+        );
     }
 
     @Transactional(readOnly = true)

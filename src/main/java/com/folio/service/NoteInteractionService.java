@@ -99,6 +99,7 @@ public class NoteInteractionService {
                 })
                 .map(NoteLike::getNote)
                 .filter(n -> !n.isArchived())
+                .filter(n -> noteService.canUserView(n, user))
                 .filter(n -> matchesQuery(n, q))
                 .toList();
     }
@@ -109,6 +110,7 @@ public class NoteInteractionService {
         return noteSaveRepository.findByUserIdOrderByCreatedAtDesc(user.getId()).stream()
                 .map(NoteSave::getNote)
                 .filter(n -> !n.isArchived())
+                .filter(n -> noteService.canUserView(n, user))
                 .filter(n -> matchesQuery(n, q))
                 .toList();
     }

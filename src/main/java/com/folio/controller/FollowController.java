@@ -7,6 +7,7 @@ import com.folio.model.User;
 import com.folio.repository.UserRepository;
 import com.folio.service.DocumentService;
 import com.folio.service.FollowService;
+import com.folio.service.MessageService;
 import com.folio.service.NoteService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
@@ -38,17 +39,20 @@ public class FollowController {
     private final FollowService followService;
     private final NoteService noteService;
     private final DocumentService documentService;
+    private final MessageService messageService;
 
     public FollowController(
             UserRepository userRepository,
             FollowService followService,
             NoteService noteService,
-            DocumentService documentService
+            DocumentService documentService,
+            MessageService messageService
     ) {
         this.userRepository = userRepository;
         this.followService = followService;
         this.noteService = noteService;
         this.documentService = documentService;
+        this.messageService = messageService;
     }
 
     @GetMapping("/users/{username}")
@@ -67,7 +71,7 @@ public class FollowController {
                 : (canSeeNotes ? noteService.getVisibleProfileNotes(target, viewer) : List.of());
         List<Document> visibleDocuments = isOwnProfile
                 ? documentService.getMyDocuments(target, "")
-                : (canSeeNotes ? documentService.getPublicDocumentsForUser(target) : List.of());
+                : documentService.getVisibleProfileDocuments(target, viewer);
 
         Map<Long, String> docDates = new HashMap<>();
         Map<Long, String> docExts = new HashMap<>();
@@ -87,6 +91,7 @@ public class FollowController {
         model.addAttribute("userInitial", viewer.getDisplayInitial());
         model.addAttribute("isPrivateAccount", viewer.isPrivateAccount());
         model.addAttribute("pendingCount", followService.getPendingRequestsFor(viewer).size());
+        model.addAttribute("unreadMessageCount", messageService.countUnreadMessages(viewer));
         if (viewer.getAvatarFilename() != null && !viewer.getAvatarFilename().isBlank()) {
             model.addAttribute("avatarUrl", "/profile/avatar/" + viewer.getUsername());
         }

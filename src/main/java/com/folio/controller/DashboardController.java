@@ -222,6 +222,10 @@ public class DashboardController {
                 selectedPeer = conversations.get(0).peer();
             }
 
+            if (selectedPeer != null) {
+                messageService.markConversationAsRead(currentUser, selectedPeer);
+            }
+
             List<Message> chatMessages = selectedPeer != null
                     ? messageService.getConversationWith(currentUser, selectedPeer)
                     : List.of();
@@ -245,9 +249,11 @@ public class DashboardController {
             }
 
             Map<Long, String> convTimeByPeerId = new HashMap<>();
+            Map<Long, Long> unreadByPeerId = new HashMap<>();
             for (MessageService.ConversationSummary c : conversations) {
                 convTimeByPeerId.put(c.peer().getId(),
                         c.lastMessage().getCreatedAt() != null ? TIME_FORMATTER.format(c.lastMessage().getCreatedAt()) : "");
+                unreadByPeerId.put(c.peer().getId(), messageService.countUnreadFromPeer(c.peer(), currentUser));
             }
 
             List<User> recipients = userRepository.findAll().stream()
@@ -261,6 +267,7 @@ public class DashboardController {
             model.addAttribute("msgExtById", msgExtById);
             model.addAttribute("msgSizeById", msgSizeById);
             model.addAttribute("convTimeByPeerId", convTimeByPeerId);
+            model.addAttribute("unreadByPeerId", unreadByPeerId);
             model.addAttribute("docExtByDocId", docExts);
             model.addAttribute("docSizeByDocId", docSizes);
             model.addAttribute("myDocuments", documentService.getMyDocuments(currentUser, ""));
@@ -347,6 +354,7 @@ public class DashboardController {
             model.addAttribute("fileExtByNoteId", fileExts);
         }
 
+        model.addAttribute("unreadMessageCount", messageService.countUnreadMessages(currentUser));
         return "dashboard";
     }
 

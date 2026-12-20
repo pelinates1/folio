@@ -44,6 +44,9 @@ public class Message {
 
     private Long attachmentSize;
 
+    @Column(name = "read_by_recipient")
+    private Boolean readByRecipient = Boolean.FALSE;
+
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -61,6 +64,9 @@ public class Message {
     protected void onCreate() {
         if (this.createdAt == null) {
             this.createdAt = LocalDateTime.now();
+        }
+        if (this.readByRecipient == null) {
+            this.readByRecipient = Boolean.FALSE;
         }
     }
 
@@ -106,6 +112,14 @@ public class Message {
 
     public void setAttachmentSize(Long attachmentSize) {
         this.attachmentSize = attachmentSize;
+    }
+
+    public boolean isReadByRecipient() {
+        return Boolean.TRUE.equals(readByRecipient);
+    }
+
+    public void setReadByRecipient(boolean readByRecipient) {
+        this.readByRecipient = readByRecipient;
     }
 
     public LocalDateTime getCreatedAt() {

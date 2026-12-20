@@ -26,3 +26,4 @@ FOLİO projesini geliştirirken adım adım kullandığım prompt notları:
 - [22 - Üst Başlık, Profil Geri Dönüşü ve Takip İstekleri Dokunuşları](22-son-arayuz-dokunuslari.md)
 - [23 - Giriş Bildirimi, Kişi Arama ve Profil Geri Dönüş İyileştirmeleri](23-arama-bildirim-ve-geri-donus-iyilestirmeleri.md)
 - [24 - Boş Ekranların Sadeleştirilmesi ve Profil Buton Uyumu](24-bos-ekran-sadelestirme-ve-buton-uyumu.md)
+- [25 - Okunmamış Mesaj Rozeti, Gizli Hesap Belge Erişimi ve Profil Buton Boyutu](25-okunmamis-mesaj-rozeti-ve-gizli-hesap-belge-erisimi.md)

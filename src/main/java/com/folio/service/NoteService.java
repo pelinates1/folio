@@ -206,12 +206,17 @@ public class NoteService {
     public Note getAuthorizedNote(Long noteId, User viewer) {
         Note note = noteRepository.findById(noteId)
                 .orElseThrow(() -> new IllegalArgumentException("Not bulunamadı."));
-        boolean isMember = note.getGroup() != null && groupService.isMember(note.getGroup().getId(), viewer.getId());
-        boolean isFollower = followService.isAcceptedFollower(viewer.getId(), note.getOwner().getId());
-        if (!noteAccessPolicy.canView(note, viewer, isMember, isFollower)) {
+        if (!canUserView(note, viewer)) {
             throw new SecurityException("Bu nota erişim yetkiniz yok.");
         }
         return note;
+    }
+
+    @Transactional(readOnly = true)
+    public boolean canUserView(Note note, User viewer) {
+        boolean isMember = note.getGroup() != null && groupService.isMember(note.getGroup().getId(), viewer.getId());
+        boolean isFollower = followService.isAcceptedFollower(viewer.getId(), note.getOwner().getId());
+        return noteAccessPolicy.canView(note, viewer, isMember, isFollower);
     }
 
     @Transactional(readOnly = true)

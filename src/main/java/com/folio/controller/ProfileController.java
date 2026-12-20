@@ -6,6 +6,7 @@ import com.folio.repository.UserRepository;
 import com.folio.service.AuthService;
 import com.folio.service.DocumentService;
 import com.folio.service.FollowService;
+import com.folio.service.MessageService;
 import com.folio.service.NoteService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
@@ -49,6 +50,7 @@ public class ProfileController {
     private final FollowService followService;
     private final NoteService noteService;
     private final DocumentService documentService;
+    private final MessageService messageService;
     private final UserDetailsService userDetailsService;
     private final Path avatarStorageDir;
 
@@ -58,6 +60,7 @@ public class ProfileController {
             FollowService followService,
             NoteService noteService,
             DocumentService documentService,
+            MessageService messageService,
             UserDetailsService userDetailsService,
             @Value("${folio.upload.dir:./uploads}") String uploadDir
     ) {
@@ -66,6 +69,7 @@ public class ProfileController {
         this.followService = followService;
         this.noteService = noteService;
         this.documentService = documentService;
+        this.messageService = messageService;
         this.userDetailsService = userDetailsService;
         this.avatarStorageDir = Paths.get(uploadDir, "avatars").toAbsolutePath().normalize();
     }
@@ -248,6 +252,7 @@ public class ProfileController {
             model.addAttribute("userInitial", user.getDisplayInitial());
             model.addAttribute("isPrivateAccount", user.isPrivateAccount());
             model.addAttribute("pendingCount", followService.getPendingRequestsFor(user).size());
+            model.addAttribute("unreadMessageCount", messageService.countUnreadMessages(user));
             model.addAttribute("myNotes", noteService.getMyNotes(user, "all", ""));
             List<Document> myDocs = documentService.getMyDocuments(user, "");
             Map<Long, String> docDates = new HashMap<>();

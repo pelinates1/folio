@@ -162,4 +162,24 @@ class MessageIntegrationTest {
         mockMvc.perform(get("/messages/" + directMsg.getId() + "/attachment").with(user("selin.chat")))
                 .andExpect(status().isOk());
     }
+
+    @Test
+    void unreadMessageCountIncrementsAndClearsWhenConversationOpened() throws Exception {
+        mockMvc.perform(post("/messages")
+                        .with(user("selin.chat"))
+                        .with(csrf())
+                        .param("recipientUsername", "kerem.chat")
+                        .param("content", "Yeni okunmamis mesaj"))
+                .andExpect(status().is3xxRedirection());
+
+        Long keremId = userRepository.findByUsernameLower("kerem.chat").orElseThrow().getId();
+        assertEquals(1L, messageRepository.countByRecipientIdAndReadByRecipientFalse(keremId));
+
+        // Opening Messages with selin.chat marks it as read
+        mockMvc.perform(get("/dashboard?tab=messages&peer=selin.chat").with(user("kerem.chat")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Yeni okunmamis mesaj")));
+
+        assertEquals(0L, messageRepository.countByRecipientIdAndReadByRecipientFalse(keremId));
+    }
 }

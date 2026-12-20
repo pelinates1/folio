@@ -122,4 +122,35 @@ public class MessageService {
     public List<Message> getConversationWith(User currentUser, User peer) {
         return messageRepository.findConversation(currentUser.getId(), peer.getId());
     }
+
+    @Transactional(readOnly = true)
+    public long countUnreadMessages(User recipient) {
+        if (recipient == null || recipient.getId() == null) {
+            return 0L;
+        }
+        return messageRepository.countByRecipientIdAndReadByRecipientFalse(recipient.getId());
+    }
+
+    @Transactional(readOnly = true)
+    public long countUnreadFromPeer(User sender, User recipient) {
+        if (sender == null || recipient == null || sender.getId() == null || recipient.getId() == null) {
+            return 0L;
+        }
+        return messageRepository.countBySenderIdAndRecipientIdAndReadByRecipientFalse(sender.getId(), recipient.getId());
+    }
+
+    @Transactional
+    public void markConversationAsRead(User currentUser, User peer) {
+        if (currentUser == null || peer == null || currentUser.getId() == null || peer.getId() == null) {
+            return;
+        }
+        List<Message> unread = messageRepository.findBySenderIdAndRecipientIdAndReadByRecipientFalse(peer.getId(), currentUser.getId());
+        if (unread.isEmpty()) {
+            return;
+        }
+        for (Message m : unread) {
+            m.setReadByRecipient(true);
+        }
+        messageRepository.saveAll(unread);
+    }
 }
