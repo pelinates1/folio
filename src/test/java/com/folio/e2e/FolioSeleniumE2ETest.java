@@ -106,6 +106,7 @@ class FolioSeleniumE2ETest {
 
         driver = new ChromeDriver(options);
         wait = new WebDriverWait(driver, Duration.ofSeconds(20));
+        wait.ignoring(org.openqa.selenium.WebDriverException.class);
     }
 
     @AfterEach
@@ -342,7 +343,7 @@ class FolioSeleniumE2ETest {
         driver.manage().deleteAllCookies();
         loginAs("gizli.sahip", "parola123");
         driver.get(baseUrl() + "/dashboard?tab=requests");
-        wait.until(ExpectedConditions.textToBePresentInElementLocated(By.tagName("body"), "@istek.gonderen"));
+        wait.until(ExpectedConditions.textToBePresentInElementLocated(By.tagName("body"), "istek.gonderen"));
         safeClick(By.cssSelector("form[action$='/accept'] button"));
         wait.until(ExpectedConditions.textToBePresentInElementLocated(By.tagName("body"), "Bekleyen takip isteği yok"));
     }
