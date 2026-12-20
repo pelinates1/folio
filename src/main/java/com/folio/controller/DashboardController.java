@@ -276,7 +276,7 @@ public class DashboardController {
                     : trimmedQuery.toLowerCase(Locale.ROOT);
             List<User> suggestedPeople = userRepository.findAll().stream()
                     .filter(u -> !Objects.equals(u.getId(), currentUser.getId()))
-                    .filter(u -> !followMap.containsKey(u.getId()))
+                    .filter(u -> !normalizedQ.isEmpty() || !followMap.containsKey(u.getId()))
                     .filter(u -> normalizedQ.isEmpty()
                             || u.getUsernameLower().contains(normalizedQ)
                             || (u.getFullName() != null && u.getFullName().toLowerCase(Locale.ROOT).contains(normalizedQ)))

@@ -8,6 +8,9 @@ import com.folio.repository.UserRepository;
 import com.folio.service.DocumentService;
 import com.folio.service.FollowService;
 import com.folio.service.NoteService;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
+import java.net.URI;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -49,12 +52,14 @@ public class FollowController {
     }
 
     @GetMapping("/users/{username}")
-    public String viewUserProfile(@PathVariable String username, Authentication authentication, Model model) {
+    public String viewUserProfile(@PathVariable String username, Authentication authentication, HttpServletRequest request, Model model) {
         User viewer = requireUser(authentication);
         User target = userRepository.findByUsernameLower(username.trim().toLowerCase(Locale.ROOT))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Kullanıcı bulunamadı."));
 
         boolean isOwnProfile = Objects.equals(viewer.getId(), target.getId());
+        String backUrl = resolveProfileBackUrl(request, target.getUsername());
+        model.addAttribute("backUrl", backUrl);
         FollowStatus followStatus = followService.getFollowStatusMap(viewer).get(target.getId());
         boolean canSeeNotes = isOwnProfile || !target.isPrivateAccount() || followStatus == FollowStatus.ACCEPTED;
         List<Note> visibleNotes = isOwnProfile
@@ -162,6 +167,32 @@ public class FollowController {
             redirectAttributes.addFlashAttribute("flashError", ex.getMessage());
         }
         return "redirect:/dashboard?tab=requests";
+    }
+
+    private String resolveProfileBackUrl(HttpServletRequest request, String targetUsername) {
+        HttpSession session = request.getSession(true);
+        String selfPath = "/users/" + targetUsername;
+        String referer = request.getHeader("Referer");
+        if (referer != null && !referer.isBlank()) {
+            try {
+                URI uri = URI.create(referer);
+                String path = uri.getPath();
+                if (path != null && path.startsWith("/") && !path.equalsIgnoreCase(selfPath) && !path.startsWith("/login") && !path.startsWith("/register")) {
+                    String candidate = uri.getRawQuery() != null && !uri.getRawQuery().isBlank()
+                            ? path + "?" + uri.getRawQuery()
+                            : path;
+                    session.setAttribute("folio_profile_return_url", candidate);
+                    return candidate;
+                }
+            } catch (IllegalArgumentException ignored) {
+                // Ignore malformed Referer header
+            }
+        }
+        Object saved = session.getAttribute("folio_profile_return_url");
+        if (saved instanceof String s && s.startsWith("/") && !s.equalsIgnoreCase(selfPath)) {
+            return s;
+        }
+        return "/dashboard?tab=discover";
     }
 
     private User requireUser(Authentication authentication) {

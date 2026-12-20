@@ -696,6 +696,24 @@
         });
     });
 
+    // 7. Auto-restore unfiltered list when clearing an active search input
+    document.querySelectorAll('.feed-search-bar input[type="search"]').forEach((searchInput) => {
+        const hadInitialQuery = (searchInput.defaultValue || '').trim().length > 0;
+        if (!hadInitialQuery) return;
+        const form = searchInput.closest('form');
+        if (!form) return;
+
+        let submitted = false;
+        const restoreIfCleared = () => {
+            if (!submitted && searchInput.value.trim() === '') {
+                submitted = true;
+                form.submit();
+            }
+        };
+        searchInput.addEventListener('search', restoreIfCleared);
+        searchInput.addEventListener('input', restoreIfCleared);
+    });
+
     document.addEventListener('click', () => {
         closeAllDotMenus();
         closeChatAttach();

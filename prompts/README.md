@@ -24,3 +24,4 @@ FOLİO projesini geliştirirken adım adım kullandığım prompt notları:
 - [20 - Takip Edebileceğin Kişiler Buton Rengi Uyumu](20-kisiler-takip-butonu.md)
 - [21 - Takip İstekleri Buton Renklerinin Uyumlu Hale Getirilmesi](21-takip-istekleri-buton-uyumu.md)
 - [22 - Üst Başlık, Profil Geri Dönüşü ve Takip İstekleri Dokunuşları](22-son-arayuz-dokunuslari.md)
+- [23 - Giriş Bildirimi, Kişi Arama ve Profil Geri Dönüş İyileştirmeleri](23-arama-bildirim-ve-geri-donus-iyilestirmeleri.md)

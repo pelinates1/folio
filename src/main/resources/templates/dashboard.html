@@ -277,9 +277,17 @@
                         </div>
                     </div>
                 </a>
-                <form th:action="@{'/users/' + ${person.username} + '/follow'}" method="post">
-                    <input type="hidden" name="redirectTo" value="/dashboard?tab=people">
+                <form th:if="${followStatusByUserId[person.id] == null}" th:action="@{'/users/' + ${person.username} + '/follow'}" method="post">
+                    <input type="hidden" name="redirectTo" th:value="${currentUrl}">
                     <button type="submit" class="btn btn-primary btn-sm btn-pill btn-follow-dark">Takip Et</button>
+                </form>
+                <form th:if="${followStatusByUserId[person.id] == 'PENDING'}" th:action="@{'/users/' + ${person.username} + '/unfollow'}" method="post">
+                    <input type="hidden" name="redirectTo" th:value="${currentUrl}">
+                    <button type="submit" class="btn btn-outline btn-sm btn-pill btn-follow-dark-outline">İstek Gönderildi</button>
+                </form>
+                <form th:if="${followStatusByUserId[person.id] == 'ACCEPTED'}" th:action="@{'/users/' + ${person.username} + '/unfollow'}" method="post">
+                    <input type="hidden" name="redirectTo" th:value="${currentUrl}">
+                    <button type="submit" class="btn btn-outline btn-sm btn-pill btn-follow-dark-outline">Takip Ediliyor</button>
                 </form>
             </article>
         </div>
@@ -1000,6 +1008,6 @@
     </form>
 </section>
 
-<script th:src="@{/js/app-ui.js(v=24)}" defer></script>
+<script th:src="@{/js/app-ui.js(v=25)}" defer></script>
 </body>
 </html>

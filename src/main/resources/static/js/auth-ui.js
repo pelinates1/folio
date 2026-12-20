@@ -28,6 +28,17 @@
         });
     }
 
+    // 1c. Auto-hide success alert (e.g. "Kayıt tamamlandı...") after 3.5 seconds
+    document.querySelectorAll('.alert-success').forEach((el) => {
+        setTimeout(() => {
+            el.style.transition = 'opacity 0.3s ease';
+            el.style.opacity = '0';
+            setTimeout(() => {
+                el.hidden = true;
+            }, 320);
+        }, 3500);
+    });
+
     // 2. Password Strength Meter & Live Confirm-Password Match (Register Page)
     const passwordInput = document.getElementById('password');
     const confirmInput = document.getElementById('confirmPassword');
