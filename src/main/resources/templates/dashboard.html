@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title th:text="${sectionTitle} + ' - FOLİO'">FOLİO</title>
-    <link rel="stylesheet" th:href="@{/css/style.css(v=46)}">
+    <link rel="stylesheet" th:href="@{/css/style.css(v=47)}">
 </head>
 <body class="app-body">
 <!-- X-Style Top Header -->
@@ -294,7 +294,6 @@
 
         <section class="empty-workspace" th:if="${suggestedPeople == null or suggestedPeople.isEmpty()}">
             <h2>Önerilecek yeni kişi kalmadı</h2>
-            <p>Şu an sistemdeki tüm kullanıcıları takip ediyor veya takip isteği göndermiş durumdasın.</p>
         </section>
     </section>
 
@@ -343,7 +342,6 @@
 
         <section class="empty-workspace" th:if="${filteredGroups == null or filteredGroups.isEmpty()}">
             <h2>Henüz bir çalışma grubun yok</h2>
-            <p>Sağ alttaki <strong>+</strong> butonundan yeni bir çalışma grubu oluşturup arkadaşlarını ekleyebilirsin.</p>
         </section>
     </section>
 
@@ -374,7 +372,6 @@
 
         <section class="empty-workspace" th:if="${pendingRequests.isEmpty()}">
             <h2>Bekleyen takip isteği yok</h2>
-            <p>Hesabını Profil ve Ayarlar bölümünden Gizli Hesap yaparsan gelen takip istekleri burada görünür.</p>
         </section>
     </section>
 
@@ -434,7 +431,6 @@
 
             <section class="empty-workspace" th:if="${myDocuments == null or myDocuments.isEmpty()}">
                 <h2>Henüz yüklediğin bir belge yok</h2>
-                <p>Öğrenci belgesi, sertifika, staj veya iş belgelerini yukarıdaki <strong>+ Belge Yükle</strong> butonundan güvenle ekleyip dilediğin kişilere gönderebilirsin.</p>
             </section>
         </div>
     </section>
@@ -665,11 +661,6 @@
             <h2 th:if="${activeTab == 'liked'}">Henüz beğendiğin bir not yok</h2>
             <h2 th:if="${activeTab == 'documents'}">Henüz yüklediğin bir belge yok</h2>
             <h2 th:unless="${activeTab == 'following' or activeTab == 'saved' or activeTab == 'liked' or activeTab == 'documents'}">Bu görünümde henüz not yok</h2>
-            <p th:if="${activeTab == 'following'}">Takip Edebileceğin Kişiler sekmesinden kullanıcıları takip ederek paylaştıkları notları burada görebilirsin.</p>
-            <p th:if="${activeTab == 'saved'}">Keşfet veya Takip Edilenler akışında beğendiğin notları Kaydet butonuna basarak buraya ekleyebilirsin.</p>
-            <p th:if="${activeTab == 'liked'}">Beğendiğin notlar burada listelenir.</p>
-            <p th:if="${activeTab == 'documents'}">Notlarım bölümünden dosya ekiyle not eklediğinde belgelerin burada toplanır.</p>
-            <p th:unless="${activeTab == 'following' or activeTab == 'saved' or activeTab == 'liked' or activeTab == 'documents'}">Notlarım bölümünden yeni not veya belge ekleyebilirsin.</p>
         </section>
     </section>
 </main>

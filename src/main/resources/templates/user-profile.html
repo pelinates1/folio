@@ -140,18 +140,18 @@
                 </div>
 
                 <div th:if="${!isOwnProfile}" class="user-profile-actions">
-                    <a th:href="@{/dashboard(tab='messages', peer=${targetUser.username})}" class="btn btn-outline btn-pill btn-sm">Mesaj Gönder</a>
+                    <a th:href="@{/dashboard(tab='messages', peer=${targetUser.username})}" class="btn btn-outline btn-pill btn-sm btn-follow-dark-outline">Mesaj Gönder</a>
                     <form th:if="${followStatus == 'NONE'}" th:action="@{'/users/' + ${targetUser.username} + '/follow'}" method="post">
                         <input type="hidden" name="redirectTo" th:value="'/users/' + ${targetUser.username}">
                         <button type="submit" class="btn btn-primary btn-pill btn-sm btn-follow-dark">Takip Et</button>
                     </form>
                     <form th:if="${followStatus == 'PENDING'}" th:action="@{'/users/' + ${targetUser.username} + '/unfollow'}" method="post">
                         <input type="hidden" name="redirectTo" th:value="'/users/' + ${targetUser.username}">
-                        <button type="submit" class="btn btn-outline btn-pill btn-sm">İstek Gönderildi</button>
+                        <button type="submit" class="btn btn-outline btn-pill btn-sm btn-follow-dark-outline">İstek Gönderildi</button>
                     </form>
                     <form th:if="${followStatus == 'ACCEPTED'}" th:action="@{'/users/' + ${targetUser.username} + '/unfollow'}" method="post">
                         <input type="hidden" name="redirectTo" th:value="'/users/' + ${targetUser.username}">
-                        <button type="submit" class="btn btn-outline btn-pill btn-sm">Takibi Bırak</button>
+                        <button type="submit" class="btn btn-outline btn-pill btn-sm btn-follow-dark-outline">Takibi Bırak</button>
                     </form>
                 </div>
             </div>
@@ -208,7 +208,6 @@
                 </div>
                 <section class="empty-workspace" th:if="${notes == null or notes.isEmpty()}">
                     <h2 th:text="${isOwnProfile} ? 'Henüz paylaştığın bir not yok' : 'Henüz herkese açık not yok'">Henüz not yok</h2>
-                    <p th:unless="${isOwnProfile}">Bu kullanıcı henüz herkese açık bir not paylaşmamış.</p>
                 </section>
             </div>
 
@@ -254,7 +253,6 @@
                 </div>
                 <section class="empty-workspace" th:if="${publicDocuments == null or publicDocuments.isEmpty()}">
                     <h2 th:text="${isOwnProfile} ? 'Henüz yüklediğin bir belge yok' : 'Henüz herkese açık belge yok'">Henüz belge yok</h2>
-                    <p th:unless="${isOwnProfile}">Bu kullanıcı henüz herkese açık bir belge veya sertifika paylaşmamış.</p>
                 </section>
             </div>
         </section>
@@ -285,6 +283,6 @@
     </div>
 </th:block>
 
-<script th:src="@{/js/app-ui.js(v=24)}" defer></script>
+<script th:src="@{/js/app-ui.js(v=25)}" defer></script>
 </body>
 </html>
